@@ -1,0 +1,9 @@
+# Visual Studio (estado local de cada uno, no se versiona)
+.vs/
+*.user
+*.suo
+bin/
+obj/
+# Power BI: archivos temporales
+*.pbix.bak
+~$*
