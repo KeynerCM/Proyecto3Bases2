@@ -38,17 +38,6 @@ ETL (SSIS) → Data Warehouse `BikeStoresDW` → cubo (SSAS) → 2 dashboards (P
 | Líneas sin fecha de envío (99991231) | 508 |
 | Dimensiones | Tienda 3+1, Empleado 10+1, Orden 1,615+1, Cliente 1,445+1, Producto 321+1 (el +1 es el miembro -1) |
 
-## Estado por fase
-
-| Fase | Valor | Estado |
-| --- | --- | --- |
-| 1. Origen BikeStores | – | ✅ |
-| 2. Modelado del DW | 30 | ✅ Probado: crea sin errores, cuadra con el origen, SCD2 verificado |
-| 3. ETL SSIS | 30 | ⏳ Proyecto creado (solo `Package.dtsx` vacío). Consultas y expresiones listas en `03_Consultas_SSIS.sql` |
-| 4. Orquestador (maestro + Job) | 20 | ⏳ Pendiente (necesita SSISDB) |
-| 5. Cubo SSAS Tabular | – | ⏳ Pendiente (necesita SSAS instalado) |
-| 6. Dashboards Power BI | 20 | ⏳ Se puede empezar YA contra el DW cargado con la carga de referencia |
-
 ## Paquetes SSIS a construir
 
 Todo lo que va dentro de cada paquete (consulta de origen, expresiones del Derived Column, configuración del wizard SCD y de los Lookup) está en **`SQL Scripts ETL/03_Consultas_SSIS.sql`**.
