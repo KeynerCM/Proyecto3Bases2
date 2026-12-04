@@ -1,0 +1,73 @@
+table DimTienda
+	lineageTag: 6f3ebc6b-4f22-5e9a-b299-6bec396529d4
+
+	column tienda_sk
+		dataType: int64
+		isHidden
+		lineageTag: c05c62fa-35e2-520e-9ad2-5e8fcdf1b100
+		summarizeBy: none
+		sourceColumn: tienda_sk
+
+	column store_id
+		dataType: int64
+		isHidden
+		lineageTag: d3f8f9da-c0c0-5a16-8994-3fc2f1863569
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column store_name
+		dataType: string
+		lineageTag: a15ce44c-4203-5285-9161-50ab0f4bdcd1
+		summarizeBy: none
+		sourceColumn: store_name
+
+	column phone
+		dataType: string
+		lineageTag: c2ad5431-fe82-5a6e-94a9-a6bbad4b0378
+		summarizeBy: none
+		sourceColumn: phone
+
+	column email
+		dataType: string
+		lineageTag: 2d61a8fd-cc54-5539-a662-f5ab052f38ff
+		summarizeBy: none
+		sourceColumn: email
+
+	column street
+		dataType: string
+		lineageTag: ece5758b-fa4c-5c51-b0de-bf03ef7e5f31
+		summarizeBy: none
+		sourceColumn: street
+
+	column city
+		dataType: string
+		lineageTag: 5223edd9-b501-5384-87e7-cc2926992509
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		lineageTag: 983d6559-632f-5633-8c02-235b0a9489cc
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: state
+
+	column zip_code
+		dataType: string
+		lineageTag: 0dc62926-6a29-56fd-8b43-d3a007211d59
+		dataCategory: PostalCode
+		summarizeBy: none
+		sourceColumn: zip_code
+
+	partition DimTienda = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(ServidorSQL, "BikeStoresDW"),
+				    Tabla = Origen{[Schema="dbo", Item="DimTienda"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"tienda_sk", "store_id", "store_name", "phone", "email", "street", "city", "state", "zip_code"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"tienda_sk", Int64.Type}, {"store_id", Int64.Type}, {"store_name", type text}, {"phone", type text}, {"email", type text}, {"street", type text}, {"city", type text}, {"state", type text}, {"zip_code", type text}})
+				in
+				    Tipos
+

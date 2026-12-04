@@ -1,0 +1,64 @@
+table DimEmpleado
+	lineageTag: 29cd3a68-f0a9-5159-adc8-6bbb45749a33
+
+	column empleado_sk
+		dataType: int64
+		isHidden
+		lineageTag: 0b38c914-ae4f-547f-9872-51956f073b36
+		summarizeBy: none
+		sourceColumn: empleado_sk
+
+	column staff_id
+		dataType: int64
+		isHidden
+		lineageTag: 12e77a17-e07e-583f-9bb1-c73fd61c6340
+		summarizeBy: none
+		sourceColumn: staff_id
+
+	column nombre_completo
+		dataType: string
+		lineageTag: 989418cc-5964-50ce-9e2d-b3f0b9d1dbbb
+		summarizeBy: none
+		sourceColumn: nombre_completo
+
+	column email
+		dataType: string
+		lineageTag: e524f780-0d61-5086-b32d-d41b2e518d9e
+		summarizeBy: none
+		sourceColumn: email
+
+	column phone
+		dataType: string
+		lineageTag: a8ddd1e3-2ffb-5e4e-be34-50e7b9c65f63
+		summarizeBy: none
+		sourceColumn: phone
+
+	column activo
+		dataType: string
+		lineageTag: f1cbf23f-4022-558c-afd6-92aaa41e535c
+		summarizeBy: none
+		sourceColumn: activo
+
+	column tienda
+		dataType: string
+		lineageTag: e87fb857-9827-5576-90f6-e797456b1d40
+		summarizeBy: none
+		sourceColumn: tienda
+
+	column nombre_gerente
+		dataType: string
+		lineageTag: d8e622d2-13ad-56ed-a0c1-163a5c70e8e3
+		summarizeBy: none
+		sourceColumn: nombre_gerente
+
+	partition DimEmpleado = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(ServidorSQL, "BikeStoresDW"),
+				    Tabla = Origen{[Schema="dbo", Item="DimEmpleado"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"empleado_sk", "staff_id", "nombre_completo", "email", "phone", "activo", "tienda", "nombre_gerente"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"empleado_sk", Int64.Type}, {"staff_id", Int64.Type}, {"nombre_completo", type text}, {"email", type text}, {"phone", type text}, {"activo", type text}, {"tienda", type text}, {"nombre_gerente", type text}})
+				in
+				    Tipos
+

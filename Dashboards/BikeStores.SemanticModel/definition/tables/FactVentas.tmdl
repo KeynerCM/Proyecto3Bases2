@@ -1,0 +1,130 @@
+table FactVentas
+	lineageTag: b866bd96-3f62-5ba9-81fe-323c5501dbe6
+
+	column fecha_orden_key
+		dataType: int64
+		isHidden
+		lineageTag: 283e3ce6-1912-57ee-9251-9e694ebe554e
+		summarizeBy: none
+		sourceColumn: fecha_orden_key
+
+	column fecha_requerida_key
+		dataType: int64
+		isHidden
+		lineageTag: 60cc0180-6dd1-585b-9969-9c6d0843445d
+		summarizeBy: none
+		sourceColumn: fecha_requerida_key
+
+	column fecha_envio_key
+		dataType: int64
+		isHidden
+		lineageTag: 2be33771-c42c-56c9-b21f-0dfe1d56fc28
+		summarizeBy: none
+		sourceColumn: fecha_envio_key
+
+	column producto_sk
+		dataType: int64
+		isHidden
+		lineageTag: 9fdcee85-640b-5f28-957b-865424ad2ba9
+		summarizeBy: none
+		sourceColumn: producto_sk
+
+	column cliente_sk
+		dataType: int64
+		isHidden
+		lineageTag: 6640fc24-5ca6-5edb-ae24-8b3d721a73c7
+		summarizeBy: none
+		sourceColumn: cliente_sk
+
+	column empleado_sk
+		dataType: int64
+		isHidden
+		lineageTag: 86f3d89e-85f9-5e1c-89e3-c479edc559ff
+		summarizeBy: none
+		sourceColumn: empleado_sk
+
+	column tienda_sk
+		dataType: int64
+		isHidden
+		lineageTag: 2de4c37d-870b-5a37-b42c-6677882ecc59
+		summarizeBy: none
+		sourceColumn: tienda_sk
+
+	column orden_sk
+		dataType: int64
+		isHidden
+		lineageTag: e87c91ba-d859-573d-9e7b-9c0bb83406ca
+		summarizeBy: none
+		sourceColumn: orden_sk
+
+	column order_id
+		dataType: int64
+		isHidden
+		lineageTag: 02673fca-4844-5ff2-91a0-517020674664
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column item_id
+		dataType: int64
+		isHidden
+		lineageTag: 85d9b7f5-113c-53dc-8877-c992dfcba481
+		summarizeBy: none
+		sourceColumn: item_id
+
+	column cantidad
+		dataType: int64
+		isHidden
+		lineageTag: 9449ada5-09fb-5bbc-9d5f-851ac6d955cc
+		summarizeBy: sum
+		sourceColumn: cantidad
+
+	column precio_unitario
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		lineageTag: bd5bac2f-2b12-5f94-ba6a-1c2bf1fb8b0a
+		summarizeBy: none
+		sourceColumn: precio_unitario
+
+	column porcentaje_descuento
+		dataType: decimal
+		isHidden
+		lineageTag: 43c5d95c-4e58-56cb-887c-ec182054c8cf
+		summarizeBy: none
+		sourceColumn: porcentaje_descuento
+
+	column monto_bruto
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		lineageTag: dfd7774b-3750-5deb-a2fb-014bc1c3ed5e
+		summarizeBy: sum
+		sourceColumn: monto_bruto
+
+	column monto_descuento
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		lineageTag: 14a7c767-0b77-5e63-a2ea-162d128fb311
+		summarizeBy: sum
+		sourceColumn: monto_descuento
+
+	column monto_neto
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		lineageTag: ad23068d-1867-5c88-9e8c-2e589aaf1ae3
+		summarizeBy: sum
+		sourceColumn: monto_neto
+
+	partition FactVentas = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(ServidorSQL, "BikeStoresDW"),
+				    Tabla = Origen{[Schema="dbo", Item="FactVentas"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"fecha_orden_key", "fecha_requerida_key", "fecha_envio_key", "producto_sk", "cliente_sk", "empleado_sk", "tienda_sk", "orden_sk", "order_id", "item_id", "cantidad", "precio_unitario", "porcentaje_descuento", "monto_bruto", "monto_descuento", "monto_neto"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"fecha_orden_key", Int64.Type}, {"fecha_requerida_key", Int64.Type}, {"fecha_envio_key", Int64.Type}, {"producto_sk", Int64.Type}, {"cliente_sk", Int64.Type}, {"empleado_sk", Int64.Type}, {"tienda_sk", Int64.Type}, {"orden_sk", Int64.Type}, {"order_id", Int64.Type}, {"item_id", Int64.Type}, {"cantidad", Int64.Type}, {"precio_unitario", Currency.Type}, {"porcentaje_descuento", Currency.Type}, {"monto_bruto", Currency.Type}, {"monto_descuento", Currency.Type}, {"monto_neto", Currency.Type}})
+				in
+				    Tipos
+

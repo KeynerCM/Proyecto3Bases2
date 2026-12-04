@@ -1,0 +1,90 @@
+table Medidas
+	lineageTag: e4e629fe-8c95-5e6e-a565-53e0b5046c69
+
+	measure 'Total Ventas' = SUM ( FactVentas[monto_neto] )
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: Ventas
+		lineageTag: 7b15c580-d447-5649-b791-76f5ff121868
+
+	measure 'Ventas Brutas' = SUM ( FactVentas[monto_bruto] )
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: Ventas
+		lineageTag: b9f0263a-d534-5fd6-b406-cc6cd891ac91
+
+	measure 'Total Descuentos' = SUM ( FactVentas[monto_descuento] )
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: Ventas
+		lineageTag: 51305eec-0722-57a2-a4b1-5cfcd8272560
+
+	measure 'Cantidad Vendida' = SUM ( FactVentas[cantidad] )
+		formatString: #,0
+		displayFolder: Ventas
+		lineageTag: d349e01d-391c-5335-a046-8e291f6d3316
+
+	measure 'Cantidad Facturas' = DISTINCTCOUNT ( FactVentas[order_id] )
+		formatString: #,0
+		displayFolder: Ventas
+		lineageTag: dc12d62f-d68f-5d4a-9a0f-d7bf57687618
+
+	measure 'Ticket Promedio' = DIVIDE ( [Total Ventas], [Cantidad Facturas] )
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: Ventas
+		lineageTag: ccbaccd3-00f4-51ec-9240-95b51d609de7
+
+	measure '% Descuento' = DIVIDE ( [Total Descuentos], [Ventas Brutas] )
+		formatString: 0.0 %;-0.0 %;0.0 %
+		displayFolder: Ventas
+		lineageTag: 536eebd6-2339-5a18-b032-e7c012658f7c
+
+	measure 'Ventas por Fecha de Envío' =
+			CALCULATE (
+			    [Total Ventas],
+			    USERELATIONSHIP ( FactVentas[fecha_envio_key], DimFecha[fecha_key] )
+			)
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: Ventas
+		lineageTag: 849fcc52-8d4b-5681-aab8-935aaefb0543
+
+	measure 'Total Inventario' =
+			VAR ultima = MAX ( FactInventario[fecha_key] )
+			RETURN
+			    CALCULATE ( SUM ( FactInventario[cantidad_inventario] ), FactInventario[fecha_key] = ultima )
+		formatString: #,0
+		displayFolder: Inventario
+		lineageTag: a64a00fb-43f5-52c7-aeb1-8af980a3b44a
+
+	measure 'Valor Inventario' =
+			VAR ultima = MAX ( FactInventario[fecha_key] )
+			RETURN
+			    CALCULATE ( SUM ( FactInventario[valor_inventario] ), FactInventario[fecha_key] = ultima )
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		displayFolder: Inventario
+		lineageTag: 753aa9d2-2e4c-5c21-8114-2a7a595cd51f
+
+	measure 'Fecha Inventario' =
+			VAR ultima = MAX ( FactInventario[fecha_key] )
+			RETURN
+			    DATE ( INT ( ultima / 10000 ), MOD ( INT ( ultima / 100 ), 100 ), MOD ( ultima, 100 ) )
+		formatString: dd/mm/yyyy
+		displayFolder: Inventario
+		lineageTag: c7edd136-2085-564f-8f0c-9b2635ef283b
+
+	measure 'Titulo Inventario' = "Inventario al " & FORMAT ( [Fecha Inventario], "dd/mm/yyyy" )
+		displayFolder: Inventario
+		lineageTag: 61cbcf1b-0162-5050-8a02-9ff8e99c2f74
+
+	column Columna
+		dataType: string
+		isHidden
+		lineageTag: b2a51425-d5af-59f5-ac23-080827dfc44c
+		summarizeBy: none
+		sourceColumn: Columna
+
+	partition Medidas = m
+		mode: import
+		source =
+				let
+				    Tabla = #table(type table [Columna = text], {})
+				in
+				    Tabla
+

@@ -1,0 +1,79 @@
+table DimProducto
+	lineageTag: 2c49f82d-d06e-5550-a33d-5a6264d6db68
+
+	column producto_sk
+		dataType: int64
+		isHidden
+		lineageTag: ae31fca4-de71-5e64-978e-b90ce7778801
+		summarizeBy: none
+		sourceColumn: producto_sk
+
+	column product_id
+		dataType: int64
+		isHidden
+		lineageTag: e18eccb1-6f4e-58d5-a96e-759ee0d723eb
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column product_name
+		dataType: string
+		lineageTag: f781b945-4a0c-5251-ae0b-b2e10021de13
+		summarizeBy: none
+		sourceColumn: product_name
+
+	column marca
+		dataType: string
+		lineageTag: acbfd354-36be-5ac4-9ba6-6f16ff54be8f
+		summarizeBy: none
+		sourceColumn: marca
+
+	column categoria
+		dataType: string
+		lineageTag: b179804e-b3a0-5a92-8ff2-abf4bf90ad9e
+		summarizeBy: none
+		sourceColumn: categoria
+
+	column model_year
+		dataType: int64
+		lineageTag: 199a650c-89e8-5eaf-be4c-2b517713531c
+		summarizeBy: none
+		sourceColumn: model_year
+
+	column list_price
+		dataType: decimal
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		lineageTag: cc0c2d63-8d55-5671-8ef4-b5e60ee1428f
+		summarizeBy: none
+		sourceColumn: list_price
+
+	column fecha_inicio
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: e2f99858-3603-5e5e-9bd9-a6bb8f63a7c2
+		summarizeBy: none
+		sourceColumn: fecha_inicio
+
+	column fecha_fin
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 356ea2c7-5973-5db2-b34f-b876e6e2f42e
+		summarizeBy: none
+		sourceColumn: fecha_fin
+
+	column es_actual
+		dataType: boolean
+		lineageTag: a3cc48c3-8d1b-5d49-9da4-6c4de64d2b31
+		summarizeBy: none
+		sourceColumn: es_actual
+
+	partition DimProducto = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(ServidorSQL, "BikeStoresDW"),
+				    Tabla = Origen{[Schema="dbo", Item="DimProducto"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"producto_sk", "product_id", "product_name", "marca", "categoria", "model_year", "list_price", "fecha_inicio", "fecha_fin", "es_actual"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"producto_sk", Int64.Type}, {"product_id", Int64.Type}, {"product_name", type text}, {"marca", type text}, {"categoria", type text}, {"model_year", Int64.Type}, {"list_price", Currency.Type}, {"fecha_inicio", type datetime}, {"fecha_fin", type datetime}, {"es_actual", type logical}})
+				in
+				    Tipos
+

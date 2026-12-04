@@ -1,0 +1,26 @@
+model Model
+	culture: es-ES
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-CR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["ServidorSQL", "DimFecha", "DimTienda", "DimEmpleado", "DimCliente", "DimProducto", "DimOrden", "FactVentas", "FactInventario", "Medidas"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DimFecha
+ref table DimTienda
+ref table DimEmpleado
+ref table DimCliente
+ref table DimProducto
+ref table DimOrden
+ref table FactVentas
+ref table FactInventario
+ref table Medidas
+
+ref cultureInfo es-ES
+

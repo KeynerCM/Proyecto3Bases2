@@ -5,6 +5,8 @@
 bin/
 obj/
 *.bim_*.settings
-# Power BI: archivos temporales
+# Power BI: archivos temporales y estado local de los proyectos .pbip
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
 *.pbix.bak
 ~$*

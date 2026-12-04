@@ -1,0 +1,93 @@
+table DimCliente
+	lineageTag: 9b63b76c-b706-5312-8761-41838454dfda
+
+	column cliente_sk
+		dataType: int64
+		isHidden
+		lineageTag: edfdbd69-e068-536f-935f-92f627bb3a0c
+		summarizeBy: none
+		sourceColumn: cliente_sk
+
+	column customer_id
+		dataType: int64
+		isHidden
+		lineageTag: 76e4dfe1-3815-57c3-9036-ea8af5caabed
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column nombre_completo
+		dataType: string
+		lineageTag: 3d6e5125-0fc9-5107-aef1-878faa32f880
+		summarizeBy: none
+		sourceColumn: nombre_completo
+
+	column phone
+		dataType: string
+		lineageTag: ac732336-495f-561c-b437-110821a4a47a
+		summarizeBy: none
+		sourceColumn: phone
+
+	column email
+		dataType: string
+		lineageTag: b356545f-e420-54c2-addd-57df6bffa462
+		summarizeBy: none
+		sourceColumn: email
+
+	column street
+		dataType: string
+		lineageTag: 0c62e65f-0758-523b-8d09-eca9e644d733
+		summarizeBy: none
+		sourceColumn: street
+
+	column city
+		dataType: string
+		lineageTag: 56094eda-de37-5d0d-92b6-e22f25ef38f2
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		lineageTag: c9f2e689-7b47-5871-9b60-9558ac81f643
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: state
+
+	column zip_code
+		dataType: string
+		lineageTag: 562455cf-bc6f-59d7-936d-83158ceaf742
+		dataCategory: PostalCode
+		summarizeBy: none
+		sourceColumn: zip_code
+
+	column fecha_inicio
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 0b0435c0-8b13-5056-b74d-c793c23afa5f
+		summarizeBy: none
+		sourceColumn: fecha_inicio
+
+	column fecha_fin
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 8305ab11-5a09-58c4-b374-fcb6b62e8397
+		summarizeBy: none
+		sourceColumn: fecha_fin
+
+	column es_actual
+		dataType: boolean
+		lineageTag: fb8a75b2-b483-508e-b951-5f2e37a17782
+		summarizeBy: none
+		sourceColumn: es_actual
+
+	partition DimCliente = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(ServidorSQL, "BikeStoresDW"),
+				    Tabla = Origen{[Schema="dbo", Item="DimCliente"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"cliente_sk", "customer_id", "nombre_completo", "phone", "email", "street", "city", "state", "zip_code", "fecha_inicio", "fecha_fin", "es_actual"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"cliente_sk", Int64.Type}, {"customer_id", Int64.Type}, {"nombre_completo", type text}, {"phone", type text}, {"email", type text}, {"street", type text}, {"city", type text}, {"state", type text}, {"zip_code", type text}, {"fecha_inicio", type datetime}, {"fecha_fin", type datetime}, {"es_actual", type logical}})
+				in
+				    Tipos
+

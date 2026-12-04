@@ -1,0 +1,41 @@
+table DimOrden
+	lineageTag: b7b5b9a7-422d-570a-ac2a-5b23462c4139
+
+	column orden_sk
+		dataType: int64
+		isHidden
+		lineageTag: 2c967a36-4d59-59b1-a3e5-95a1d5e07285
+		summarizeBy: none
+		sourceColumn: orden_sk
+
+	column order_id
+		dataType: int64
+		lineageTag: 8be1cf2a-40f7-5ae1-9753-114afaebcb3c
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_status
+		dataType: int64
+		isHidden
+		lineageTag: a67ef8e8-931f-55ce-9359-4a00b6688d44
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column estado_descripcion
+		dataType: string
+		lineageTag: 9741d197-28e0-5100-b04e-06cf4e9afc92
+		summarizeBy: none
+		sourceColumn: estado_descripcion
+		sortByColumn: order_status
+
+	partition DimOrden = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(ServidorSQL, "BikeStoresDW"),
+				    Tabla = Origen{[Schema="dbo", Item="DimOrden"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"orden_sk", "order_id", "order_status", "estado_descripcion"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"orden_sk", Int64.Type}, {"order_id", Int64.Type}, {"order_status", Int64.Type}, {"estado_descripcion", type text}})
+				in
+				    Tipos
+
