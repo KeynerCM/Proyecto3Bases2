@@ -1,0 +1,65 @@
+// =====================================================================
+// PROYECTO 3 - BASES DE DATOS II
+// Validación del cubo BikeStoresCubo
+// ---------------------------------------------------------------------
+// En SSMS: conectarse a Analysis Services (localhost\SQLDEV), clic derecho
+// en la base BikeStoresCubo > Nueva consulta > DAX. Ejecutar cada bloque
+// (seleccionarlo y F5). Las cifras deben coincidir con el DW.
+// =====================================================================
+
+// 1. Totales generales (esperado: 7,689,109.71 / 889,879.17 / 7,078 / 1,615 / 13,511)
+EVALUATE
+ROW (
+    "Total Ventas", [Total Ventas],
+    "Ventas Brutas", [Ventas Brutas],
+    "Total Descuentos", [Total Descuentos],
+    "Cantidad Vendida", [Cantidad Vendida],
+    "Cantidad Facturas", [Cantidad Facturas],
+    "Total Inventario", [Total Inventario],
+    "Valor Inventario", [Valor Inventario],
+    "Fecha Inventario", [Fecha Inventario]
+)
+
+// 2. Ventas por año según la fecha de orden (relación activa) y la de envío
+//    (relación inactiva con USERELATIONSHIP). La fila vacía = órdenes sin enviar.
+EVALUATE
+SUMMARIZECOLUMNS (
+    DimFecha[anio],
+    "Por fecha de orden", [Total Ventas],
+    "Por fecha de envío", [Ventas por Fecha de Envío]
+)
+ORDER BY DimFecha[anio]
+
+// 3. Jerarquía Categoría - Marca: ventas e inventario
+EVALUATE
+SUMMARIZECOLUMNS (
+    DimProducto[categoria],
+    DimProducto[marca],
+    "Ventas", [Total Ventas],
+    "Unidades vendidas", [Cantidad Vendida],
+    "Inventario", [Total Inventario]
+)
+ORDER BY DimProducto[categoria], DimProducto[marca]
+
+// 4. Por tienda
+EVALUATE
+SUMMARIZECOLUMNS (
+    DimTienda[store_name],
+    "Ventas", [Total Ventas],
+    "Facturas", [Cantidad Facturas],
+    "Ticket promedio", [Ticket Promedio],
+    "Inventario", [Total Inventario],
+    "Valor inventario", [Valor Inventario]
+)
+
+// 5. SCD2: ventas por versión del cliente 1 (después de la prueba de
+//    04_Validacion_ETL.sql deben aparecer dos versiones con su ciudad)
+EVALUATE
+SUMMARIZECOLUMNS (
+    DimCliente[nombre_completo],
+    DimCliente[city],
+    DimCliente[fecha_inicio],
+    DimCliente[es_actual],
+    TREATAS ( { 1 }, DimCliente[customer_id] ),
+    "Ventas", [Total Ventas]
+)
