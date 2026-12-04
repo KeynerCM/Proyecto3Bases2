@@ -11,7 +11,8 @@ ETL (SSIS) → Data Warehouse `BikeStoresDW` → cubo (SSAS) → 2 dashboards (P
 | `SQL Scripts DW/` | **`01_Crear_BikeStoresDW.sql`** = script completo del DW (usar este). Los demás archivos son las mismas tablas por separado |
 | `SQL Scripts ETL/` | Soporte del ETL (bitácora, staging SCD), documentación de los paquetes, validación, evidencias y carga de referencia |
 | `BikeStoresETL/` | Proyecto SSIS (Visual Studio): 8 paquetes de carga + `Master_ETL` |
-| `Despliegue/` | Creación del catálogo SSISDB, despliegue del proyecto y Job de SQL Server Agent |
+| `BikeStoresCubo/` | Proyecto Tabular de SSAS (cubo) y consultas DAX de validación |
+| `Despliegue/` | Catálogo SSISDB, despliegue del proyecto SSIS, despliegue del cubo y Job de SQL Server Agent |
 
 ## Orden de ejecución (desde cero)
 
@@ -53,18 +54,42 @@ Puntos importantes del diseño:
 - Lookup de Cliente/Producto en `Fact_Ventas`: la versión vigente **en la fecha de la orden**, no `es_actual = 1` (si no, las ventas viejas se "mudan" a la versión nueva y el SCD2 no sirve).
 - Los cambios de dimensiones se aplican en bloque con procedimientos (staging), no fila por fila.
 
+## Cubo `BikeStoresCubo` (SSAS Tabular)
+
+- Abrir `BikeStoresCubo/BikeStoresCubo.smproj` en Visual Studio con la extensión *Microsoft Analysis Services Projects*. Nivel de compatibilidad 1600 (SQL Server 2022). Servidor de despliegue: `localhost\SQLDEV`, base `BikeStoresCubo`.
+- Origen: `BikeStoresDW` con la cuenta de servicio de SSAS (por eso el script `03_Permisos_Cubo.sql`).
+- Tablas: las 6 dimensiones y los 2 hechos. Llaves subrogadas y columnas de los hechos ocultas; se usan las medidas.
+- Relaciones: `FactVentas` → `DimFecha` por `fecha_orden_key` (activa); `fecha_requerida_key` y `fecha_envio_key` inactivas, usadas con `USERELATIONSHIP`. `FactInventario` → `DimFecha`, `DimProducto`, `DimTienda`.
+- `DimFecha` marcada como tabla de fechas (la fila "Sin fecha" entra como 31/12/9999 para que la columna no tenga vacíos).
+- Jerarquías: *Calendario* (Año → Trimestre → Mes → Día), *Categoría - Marca - Producto* y *Geografía* del cliente (Estado → Ciudad → Cliente).
+
+| Medida | Definición |
+| --- | --- |
+| Total Ventas | `SUM(monto_neto)` |
+| Ventas Brutas / Total Descuentos | `SUM(monto_bruto)` / `SUM(monto_descuento)` |
+| Cantidad Vendida | `SUM(cantidad)` |
+| Cantidad Facturas | `DISTINCTCOUNT(order_id)` |
+| Ticket Promedio / % Descuento | Ventas entre facturas / descuentos entre ventas brutas |
+| Ventas por Fecha de Envío / Requerida | `Total Ventas` con la relación inactiva correspondiente |
+| Total Inventario / Valor Inventario | Semiaditivas: suman solo la foto más reciente del período (no se suman fotos de días distintos) |
+
+Las consultas para comprobar las cifras y tomar las capturas están en `BikeStoresCubo/Validacion_Cubo.dax`.
+
 ## Despliegue y Job (orquestador)
 
-Requisitos: SQL Server con **Integration Services** instalado (para el catálogo) y **SQL Server Agent** corriendo.
+Requisitos: SQL Server con **Integration Services** instalado (para el catálogo), **Analysis Services** en modo Tabular y **SQL Server Agent** corriendo.
 
 1. Compilar el proyecto en Visual Studio (*Build*) → genera `BikeStoresETL/bin/Development/BikeStoresETL.ispac`.
 2. Crear el catálogo (una sola vez):
    `powershell -ExecutionPolicy Bypass -File Despliegue\01_Crear_Catalogo_SSISDB.ps1 -Servidor ".\SQLDEV" -Password "<contraseña>"`
 3. Desplegar el proyecto en `SSISDB\BikeStores` (equivale a *Deploy* en Visual Studio):
    `powershell -ExecutionPolicy Bypass -File Despliegue\02_Desplegar_Proyecto.ps1 -Servidor ".\SQLDEV"`
-4. Crear el Job `JOB_ETL_BikeStores` (diario 2:00 a. m., ejecuta `Master_ETL.dtsx` desde el catálogo): `Despliegue\03_Crear_Job_ETL.sql`.
-5. Probarlo: `EXEC msdb.dbo.sp_start_job N'JOB_ETL_BikeStores';`
-6. Evidencias (despliegue, ejecuciones, historial del Job, bitácora): `SQL Scripts ETL/06_Evidencias_Orquestador.sql`.
+4. Dar lectura del DW a la cuenta de SSAS: `Despliegue\03_Permisos_Cubo.sql`.
+5. Desplegar y procesar el cubo (equivale a *Deploy* + *Process Full* en Visual Studio):
+   `powershell -ExecutionPolicy Bypass -File Despliegue\04_Desplegar_Cubo.ps1 -Servidor "localhost\SQLDEV"`
+6. Crear el Job `JOB_ETL_BikeStores` (diario 2:00 a. m.): paso 1 ejecuta `Master_ETL.dtsx` desde el catálogo y, si termina bien, el paso 2 procesa el cubo: `Despliegue\05_Crear_Job_ETL.sql`. La cuenta del Agent (`NT Service\SQLAgent$SQLDEV`) debe ser administradora de SSAS.
+7. Probarlo: `EXEC msdb.dbo.sp_start_job N'JOB_ETL_BikeStores';`
+8. Evidencias (despliegue, ejecuciones, historial del Job, bitácora): `SQL Scripts ETL/06_Evidencias_Orquestador.sql`; del cubo: `BikeStoresCubo/Validacion_Cubo.dax`.
 
 ## Cifras esperadas
 
