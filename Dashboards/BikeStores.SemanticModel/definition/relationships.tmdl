@@ -1,0 +1,46 @@
+relationship b0cc75db-37ec-55af-8baa-94bc53ec3f86
+	fromColumn: FactVentas.fecha_orden_key
+	toColumn: DimFecha.fecha_key
+
+relationship 30f2908c-319a-539d-8882-687e20f59e1b
+	isActive: false
+	fromColumn: FactVentas.fecha_requerida_key
+	toColumn: DimFecha.fecha_key
+
+relationship c8b5f43f-cb39-51cd-b0f0-0ddeef9a2a30
+	isActive: false
+	fromColumn: FactVentas.fecha_envio_key
+	toColumn: DimFecha.fecha_key
+
+relationship 52afd6c7-69cc-5a29-b9c9-d07a1b566bc5
+	fromColumn: FactVentas.producto_sk
+	toColumn: DimProducto.producto_sk
+
+relationship 0d44cd41-94b4-5cd4-a000-43e0c50e7b07
+	fromColumn: FactVentas.cliente_sk
+	toColumn: DimCliente.cliente_sk
+
+relationship 445758b4-35be-5065-93c9-719ab0c13911
+	fromColumn: FactVentas.empleado_sk
+	toColumn: DimEmpleado.empleado_sk
+
+relationship 8c81297c-ad05-59e6-9560-b3f69695619e
+	fromColumn: FactVentas.tienda_sk
+	toColumn: DimTienda.tienda_sk
+
+relationship af98f817-cd6c-55be-b947-9118abec2512
+	fromColumn: FactVentas.orden_sk
+	toColumn: DimOrden.orden_sk
+
+relationship d3c7f236-646e-5837-8488-26dbfd9be484
+	fromColumn: FactInventario.fecha_key
+	toColumn: DimFecha.fecha_key
+
+relationship d31915a1-5066-58ae-9d9c-1456ccec33d7
+	fromColumn: FactInventario.producto_sk
+	toColumn: DimProducto.producto_sk
+
+relationship bd364398-ab08-5c5e-9a77-36608eae93df
+	fromColumn: FactInventario.tienda_sk
+	toColumn: DimTienda.tienda_sk
+

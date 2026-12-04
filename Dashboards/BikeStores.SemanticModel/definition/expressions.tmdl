@@ -1,0 +1,5 @@
+expression ServidorSQL = "localhost\SQLDEV" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 378b0a03-0331-54f8-84ac-58733462065d
+
+	annotation PBI_ResultType = Text
+

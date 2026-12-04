@@ -1,0 +1,105 @@
+table DimFecha
+	lineageTag: 295c1ac1-edcc-59e7-ba00-286022fd9f03
+	dataCategory: Time
+
+	column fecha_key
+		dataType: int64
+		isHidden
+		lineageTag: d6cc379f-81e0-55f6-a505-5d623f859b12
+		summarizeBy: none
+		sourceColumn: fecha_key
+
+	column fecha
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 5e4ab5ba-a19f-59df-9c63-690149fd89dc
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dia
+		dataType: int64
+		lineageTag: d4b8f440-ced5-5241-bd3c-3ccc0b1548d5
+		summarizeBy: none
+		sourceColumn: dia
+
+	column dia_semana
+		dataType: int64
+		isHidden
+		lineageTag: 1296356d-cb07-509c-a6b2-e4d358f06920
+		summarizeBy: none
+		sourceColumn: dia_semana
+
+	column nombre_dia
+		dataType: string
+		lineageTag: d2f3d620-4c81-5056-9042-545af2e5b3a2
+		summarizeBy: none
+		sourceColumn: nombre_dia
+		sortByColumn: dia_semana
+
+	column semana_anio
+		dataType: int64
+		lineageTag: 319e8dc0-5066-5731-a857-2f3f47759a4d
+		summarizeBy: none
+		sourceColumn: semana_anio
+
+	column mes
+		dataType: int64
+		isHidden
+		lineageTag: fe2faf19-4170-5ec8-807d-4d259130fb92
+		summarizeBy: none
+		sourceColumn: mes
+
+	column nombre_mes
+		dataType: string
+		lineageTag: 62d79f03-71ab-5fef-b056-bd9242273915
+		summarizeBy: none
+		sourceColumn: nombre_mes
+		sortByColumn: mes
+
+	column trimestre
+		dataType: int64
+		isHidden
+		lineageTag: 93b73ed5-7791-50be-bbe3-4731b2906394
+		summarizeBy: none
+		sourceColumn: trimestre
+
+	column nombre_trimestre
+		dataType: string
+		lineageTag: 8af538d5-f8ea-53f4-a0aa-908cbbe4ea0c
+		summarizeBy: none
+		sourceColumn: nombre_trimestre
+		sortByColumn: trimestre
+
+	column anio
+		dataType: int64
+		lineageTag: 499d1852-9da5-52cf-9cc4-865631552969
+		summarizeBy: none
+		sourceColumn: anio
+
+	column anio_mes
+		dataType: string
+		lineageTag: ecec3c0c-1ce4-5136-abd9-7e432324c3a2
+		summarizeBy: none
+		sourceColumn: anio_mes
+
+	column es_fin_semana
+		dataType: boolean
+		lineageTag: 831ad751-07dc-569d-afbe-86c02d63a37c
+		summarizeBy: none
+		sourceColumn: es_fin_semana
+
+	partition DimFecha = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(ServidorSQL, "BikeStoresDW"),
+				    Tabla = Origen{[Schema="dbo", Item="DimFecha"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"fecha_key", "fecha", "dia", "dia_semana", "nombre_dia", "semana_anio", "mes", "nombre_mes", "trimestre", "nombre_trimestre", "anio", "anio_mes", "es_fin_semana"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"fecha_key", Int64.Type}, {"fecha", type date}, {"dia", Int64.Type}, {"dia_semana", Int64.Type}, {"nombre_dia", type text}, {"semana_anio", Int64.Type}, {"mes", Int64.Type}, {"nombre_mes", type text}, {"trimestre", Int64.Type}, {"nombre_trimestre", type text}, {"anio", Int64.Type}, {"anio_mes", type text}, {"es_fin_semana", type logical}}),
+				    SinFechaVacia = Table.SelectRows(Tipos, each [fecha] <> null)
+				in
+				    SinFechaVacia
+

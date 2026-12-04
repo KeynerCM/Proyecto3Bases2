@@ -1,0 +1,139 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1344.4591198937364,
+            "y": 429.26640563360957
+          },
+          "nodeIndex": "Medidas",
+          "nodeLineageTag": "e4e629fe-8c95-5e6e-a565-53e0b5046c69",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1110.4591198937362,
+            "y": 275.59715969354477
+          },
+          "nodeIndex": "DimCliente",
+          "nodeLineageTag": "9b63b76c-b706-5312-8761-41838454dfda",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 947.08689222704129,
+            "y": -50
+          },
+          "nodeIndex": "DimEmpleado",
+          "nodeLineageTag": "29cd3a68-f0a9-5159-adc8-6bbb45749a33",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 446.15791944141336,
+            "y": 458.90287664084622
+          },
+          "nodeIndex": "DimFecha",
+          "nodeLineageTag": "295c1ac1-edcc-59e7-ba00-286022fd9f03",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 923.93834111928663,
+            "y": 628.695848648395
+          },
+          "nodeIndex": "DimOrden",
+          "nodeLineageTag": "b7b5b9a7-422d-570a-ac2a-5b23462c4139",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 331.62794599794904,
+            "y": 105.22833960724029
+          },
+          "nodeIndex": "DimProducto",
+          "nodeLineageTag": "2c49f82d-d06e-5550-a33d-5a6264d6db68",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 268.47607647269479,
+            "y": 812.53281126721924
+          },
+          "nodeIndex": "DimTienda",
+          "nodeLineageTag": "6f3ebc6b-4f22-5e9a-b299-6bec396529d4",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 458.37761776392017
+          },
+          "nodeIndex": "FactInventario",
+          "nodeLineageTag": "c369176f-67da-5a01-8b8c-5a684ea9446f",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 731.86608432469927,
+            "y": 275.58883904220431
+          },
+          "nodeIndex": "FactVentas",
+          "nodeLineageTag": "b866bd96-3f62-5ba9-81fe-323c5501dbe6",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas las tablas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas las tablas",
+  "defaultDiagram": "Todas las tablas"
+}

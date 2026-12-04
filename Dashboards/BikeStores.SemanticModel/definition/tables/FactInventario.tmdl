@@ -1,0 +1,50 @@
+table FactInventario
+	lineageTag: c369176f-67da-5a01-8b8c-5a684ea9446f
+
+	column fecha_key
+		dataType: int64
+		isHidden
+		lineageTag: cdb3198c-eee9-5ed9-ace2-8bb1923f88a2
+		summarizeBy: none
+		sourceColumn: fecha_key
+
+	column producto_sk
+		dataType: int64
+		isHidden
+		lineageTag: d4be8632-cdcd-566d-b835-7b3707cc933b
+		summarizeBy: none
+		sourceColumn: producto_sk
+
+	column tienda_sk
+		dataType: int64
+		isHidden
+		lineageTag: 4a89e981-e037-5bc4-bda7-9d451fb3286f
+		summarizeBy: none
+		sourceColumn: tienda_sk
+
+	column cantidad_inventario
+		dataType: int64
+		isHidden
+		lineageTag: f6fe4d27-a429-5c79-bb46-7381f7fda625
+		summarizeBy: sum
+		sourceColumn: cantidad_inventario
+
+	column valor_inventario
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00;-\$#,0.00;\$#,0.00
+		lineageTag: 942d9514-e7ae-5416-9f99-5dba97150cea
+		summarizeBy: sum
+		sourceColumn: valor_inventario
+
+	partition FactInventario = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database(ServidorSQL, "BikeStoresDW"),
+				    Tabla = Origen{[Schema="dbo", Item="FactInventario"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"fecha_key", "producto_sk", "tienda_sk", "cantidad_inventario", "valor_inventario"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"fecha_key", Int64.Type}, {"producto_sk", Int64.Type}, {"tienda_sk", Int64.Type}, {"cantidad_inventario", Int64.Type}, {"valor_inventario", Currency.Type}})
+				in
+				    Tipos
+
