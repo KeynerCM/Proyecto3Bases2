@@ -12,6 +12,7 @@ ETL (SSIS) → Data Warehouse `BikeStoresDW` → cubo (SSAS) → 2 dashboards (P
 | `SQL Scripts ETL/` | Soporte del ETL (bitácora, staging SCD), documentación de los paquetes, validación, evidencias y carga de referencia |
 | `BikeStoresETL/` | Proyecto SSIS (Visual Studio): 8 paquetes de carga + `Master_ETL` |
 | `BikeStoresCubo/` | Proyecto Tabular de SSAS (cubo) y consultas DAX de validación |
+| `Dashboards/` | Proyecto de Power BI (`BikeStores.pbip`): dashboards de Ventas e Inventario sobre el DW |
 | `Despliegue/` | Catálogo SSISDB, despliegue del proyecto SSIS, despliegue del cubo y Job de SQL Server Agent |
 
 ## Orden de ejecución (desde cero)
@@ -74,6 +75,16 @@ Puntos importantes del diseño:
 | Total Inventario / Valor Inventario | Semiaditivas: suman solo la foto más reciente del período (no se suman fotos de días distintos) |
 
 Las consultas para comprobar las cifras y tomar las capturas están en `BikeStoresCubo/Validacion_Cubo.dax`.
+
+## Dashboards (Power BI)
+
+- Abrir `Dashboards/BikeStores.pbip` con Power BI Desktop. Es un *Proyecto de Power BI*: el modelo y el informe se guardan como archivos de texto, por eso se pueden versionar. Los datos no se guardan en el repo: al abrirlo por primera vez, usar **Actualizar** (o *Aplicar cambios*) para cargarlos desde el DW.
+- Origen: `BikeStoresDW` en modo Importar. El servidor es el parámetro de Power Query `ServidorSQL` (por defecto `localhost\SQLDEV`; se cambia en *Transformar datos → Administrar parámetros*).
+- Modelo: las 6 dimensiones y los 2 hechos con las mismas relaciones del cubo (fecha de orden activa; fecha requerida y de envío inactivas), `DimFecha` como tabla de fechas sin la fila "Sin fecha", y la tabla `Medidas` con Total Ventas, Cantidad Vendida, Cantidad Facturas, Total Descuentos, Ticket Promedio, Total Inventario y Valor Inventario (estas dos solo suman la foto más reciente).
+- Página **Ventas**: tarjetas de total vendido, cantidad, facturas y descuentos; Top 10 productos y clientes, ventas por mes, tienda, empleado y categoría; filtros de rango de fechas, cliente (con búsqueda) y marca.
+- Página **Inventario**: tarjetas de unidades, valor y fecha de la foto; inventario por categoría, marca y tienda y matriz categoría x tienda; filtros de sucursal y categoría.
+- Los botones de la banda superior cambian de página (en Power BI Desktop, con Ctrl+clic).
+- Para entregar un solo archivo: *Archivo → Guardar como → BikeStores.pbix*.
 
 ## Despliegue y Job (orquestador)
 
