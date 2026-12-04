@@ -1,0 +1,580 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/3/2026 5:10:00 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="KEYNER"
+  DTS:CreatorName="KEYNER\keyne"
+  DTS:Description="Carga DimEmpleado (SCD tipo 1) desde sales.staffs, con tienda y gerente"
+  DTS:DTSID="{E7B5386B-7698-513C-A310-D28A94C9A2BE}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="17.0.1016.0"
+  DTS:LocaleID="5130"
+  DTS:ObjectName="Dim_Empleado"
+  DTS:PackageType="5"
+  DTS:ProtectionLevel="0"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{7270DC69-27D3-5095-84F3-7D6A1D904B92}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+<DTS:Variables>
+<DTS:Variable
+DTS:CreationName=""
+DTS:DTSID="{F444D8EA-C106-59F0-B62D-442990276B0F}"
+DTS:IncludeInDebugDump="2345"
+DTS:Namespace="User"
+DTS:ObjectName="LogId">
+<DTS:VariableValue DTS:DataType="3">0</DTS:VariableValue>
+</DTS:Variable>
+<DTS:Variable
+DTS:CreationName=""
+DTS:DTSID="{E5B9C546-83B9-5384-8B09-605F9F289D5F}"
+DTS:IncludeInDebugDump="2345"
+DTS:Namespace="User"
+DTS:ObjectName="FilasCargadas">
+<DTS:VariableValue DTS:DataType="3">0</DTS:VariableValue>
+</DTS:Variable>
+</DTS:Variables>
+<DTS:Executables>
+<DTS:Executable
+DTS:refId="Package\Registrar inicio"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Inserta una fila en etl_log (estado En proceso) y guarda su log_id"
+DTS:DTSID="{19367CB7-1514-547E-84F4-29B2DFD2EE98}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Registrar inicio"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LogInicio ?" SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+<SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::LogId" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="System::PackageName" SQLTask:ParameterDirection="Input" SQLTask:DataType="129" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Limpiar staging"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Vacía las tablas stg de DimEmpleado"
+DTS:DTSID="{A6DA3D91-E0C1-5D0A-8B74-DCEAEC79FDE1}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Limpiar staging"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LimpiarStaging 'DimEmpleado'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Cargar DimEmpleado"
+DTS:CreationName="Microsoft.Pipeline"
+DTS:DelayValidation="True"
+DTS:Description="Carga de DimEmpleado"
+DTS:DTSID="{50208E18-91E0-5865-A9FB-78945EF51F84}"
+DTS:ExecutableType="Microsoft.Pipeline"
+DTS:LocaleID="-1"
+DTS:ObjectName="Cargar DimEmpleado"
+DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+<DTS:Variables />
+<DTS:ObjectData>
+<pipeline version="1">
+<components>
+<component refId="Package\Cargar DimEmpleado\Origen staffs" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7" description="Lee los registros de la tabla origen para DimEmpleado" name="Origen staffs" usesDispositions="true" version="7">
+<properties>
+<property dataType="System.Int32" name="CommandTimeout">0</property>
+<property dataType="System.String" name="OpenRowset"></property>
+<property dataType="System.String" name="OpenRowsetVariable"></property>
+<property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT  s.staff_id, s.first_name, s.last_name, s.email, s.phone, s.active,
+        st.store_name AS tienda,
+        m.first_name  AS gerente_nombre,
+        m.last_name   AS gerente_apellido
+FROM sales.staffs s
+JOIN sales.stores st     ON st.store_id = s.store_id
+LEFT JOIN sales.staffs m ON m.staff_id  = s.manager_id</property>
+<property dataType="System.String" name="SqlCommandVariable"></property>
+<property dataType="System.Int32" name="DefaultCodePage">1252</property>
+<property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+<property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">2</property>
+<property dataType="System.String" name="ParameterMapping"></property>
+</properties>
+<connections>
+<connection refId="Package\Cargar DimEmpleado\Origen staffs.Connections[OleDbConnection]" connectionManagerID="{65F887DA-4DC9-5932-8DDE-4F9CFE426F44}:external" connectionManagerRefId="Project.ConnectionManagers[OLE_BikeStores]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+</connections>
+<outputs>
+<output refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[staff_id]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[staff_id]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[staff_id]" name="staff_id" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[first_name]" codePage="1252" dataType="str" length="50" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[first_name]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[first_name]" name="first_name" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[last_name]" codePage="1252" dataType="str" length="50" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[last_name]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[last_name]" name="last_name" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[email]" codePage="1252" dataType="str" length="255" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[email]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[email]" name="email" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[phone]" codePage="1252" dataType="str" length="25" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[phone]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[phone]" name="phone" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[active]" dataType="ui1" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[active]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[active]" name="active" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[tienda]" codePage="1252" dataType="str" length="255" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[tienda]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[tienda]" name="tienda" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[gerente_nombre]" codePage="1252" dataType="str" length="50" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[gerente_nombre]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[gerente_nombre]" name="gerente_nombre" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[gerente_apellido]" codePage="1252" dataType="str" length="50" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[gerente_apellido]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[gerente_apellido]" name="gerente_apellido" truncationRowDisposition="FailComponent" />
+</outputColumns>
+<externalMetadataColumns isUsed="True">
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[staff_id]" dataType="i4" name="staff_id" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[first_name]" codePage="1252" dataType="str" length="50" name="first_name" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[last_name]" codePage="1252" dataType="str" length="50" name="last_name" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[email]" codePage="1252" dataType="str" length="255" name="email" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[phone]" codePage="1252" dataType="str" length="25" name="phone" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[active]" dataType="ui1" name="active" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[tienda]" codePage="1252" dataType="str" length="255" name="tienda" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[gerente_nombre]" codePage="1252" dataType="str" length="50" name="gerente_nombre" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].ExternalColumns[gerente_apellido]" codePage="1252" dataType="str" length="50" name="gerente_apellido" />
+</externalMetadataColumns>
+</output>
+<output refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[staff_id]" dataType="i4" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[staff_id]" name="staff_id" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[first_name]" codePage="1252" dataType="str" length="50" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[first_name]" name="first_name" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[last_name]" codePage="1252" dataType="str" length="50" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[last_name]" name="last_name" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[email]" codePage="1252" dataType="str" length="255" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[email]" name="email" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[phone]" codePage="1252" dataType="str" length="25" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[phone]" name="phone" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[active]" dataType="ui1" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[active]" name="active" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[tienda]" codePage="1252" dataType="str" length="255" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[tienda]" name="tienda" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[gerente_nombre]" codePage="1252" dataType="str" length="50" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[gerente_nombre]" name="gerente_nombre" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[gerente_apellido]" codePage="1252" dataType="str" length="50" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[gerente_apellido]" name="gerente_apellido" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar DimEmpleado\Calcular columnas" componentClassID="Microsoft.DerivedColumn" contactInfo="Derived Column;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0" description="Arma las columnas que no vienen directo del origen" name="Calcular columnas" usesDispositions="true">
+<inputs>
+<input refId="Package\Cargar DimEmpleado\Calcular columnas.Inputs[Derived Column Input]" description="Input to the Derived Column Transformation" name="Derived Column Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar DimEmpleado\Calcular columnas.Inputs[Derived Column Input].Columns[first_name]" cachedCodepage="1252" cachedDataType="str" cachedLength="50" cachedName="first_name" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[first_name]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Calcular columnas.Inputs[Derived Column Input].Columns[last_name]" cachedCodepage="1252" cachedDataType="str" cachedLength="50" cachedName="last_name" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[last_name]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Calcular columnas.Inputs[Derived Column Input].Columns[gerente_nombre]" cachedCodepage="1252" cachedDataType="str" cachedLength="50" cachedName="gerente_nombre" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[gerente_nombre]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Calcular columnas.Inputs[Derived Column Input].Columns[gerente_apellido]" cachedCodepage="1252" cachedDataType="str" cachedLength="50" cachedName="gerente_apellido" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[gerente_apellido]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Calcular columnas.Inputs[Derived Column Input].Columns[active]" cachedDataType="ui1" cachedName="active" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[active]" />
+</inputColumns>
+<externalMetadataColumns />
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output]" description="Default Output of the Derived Column Transformation" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Cargar DimEmpleado\Calcular columnas.Inputs[Derived Column Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[nombre_completo]" codePage="1252" dataType="str" length="101" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[nombre_completo]" name="nombre_completo" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="Expression" containsID="true">(DT_STR,101,1252)(TRIM(#{Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[first_name]}) + " " + TRIM(#{Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[last_name]}))</property>
+<property dataType="System.String" name="FriendlyExpression" containsID="true" expressionType="Notify">(DT_STR,101,1252)(TRIM(first_name) + " " + TRIM(last_name))</property>
+</properties>
+</outputColumn>
+<outputColumn refId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[nombre_gerente]" codePage="1252" dataType="str" length="101" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[nombre_gerente]" name="nombre_gerente" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="Expression" containsID="true">ISNULL(#{Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[gerente_nombre]}) ? (DT_STR,101,1252)NULL(DT_STR,101,1252) : (DT_STR,101,1252)(TRIM(#{Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[gerente_nombre]}) + " " + TRIM(#{Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[gerente_apellido]}))</property>
+<property dataType="System.String" name="FriendlyExpression" containsID="true" expressionType="Notify">ISNULL(gerente_nombre) ? (DT_STR,101,1252)NULL(DT_STR,101,1252) : (DT_STR,101,1252)(TRIM(gerente_nombre) + " " + TRIM(gerente_apellido))</property>
+</properties>
+</outputColumn>
+<outputColumn refId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[activo]" codePage="1252" dataType="str" length="10" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[activo]" name="activo" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="Expression" containsID="true">(DT_STR,10,1252)(#{Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[active]} == 1 ? "Activo" : "Inactivo")</property>
+<property dataType="System.String" name="FriendlyExpression" containsID="true" expressionType="Notify">(DT_STR,10,1252)(active == 1 ? "Activo" : "Inactivo")</property>
+</properties>
+</outputColumn>
+</outputColumns>
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Error Output]" description="Error Output of the Derived Column Transformation" exclusionGroup="1" isErrorOut="true" name="Derived Column Error Output" synchronousInputId="Package\Cargar DimEmpleado\Calcular columnas.Inputs[Derived Column Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar DimEmpleado\Contar filas" componentClassID="Microsoft.RowCount" contactInfo="Row Count;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0" description="Counts the rows in a dataset." name="Contar filas">
+<properties>
+<property dataType="System.String" name="VariableName">User::FilasCargadas</property>
+</properties>
+<inputs>
+<input refId="Package\Cargar DimEmpleado\Contar filas.Inputs[Row Count Input 1]" hasSideEffects="true" name="Row Count Input 1">
+<externalMetadataColumns />
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar DimEmpleado\Contar filas.Outputs[Row Count Output 1]" name="Row Count Output 1" synchronousInputId="Package\Cargar DimEmpleado\Contar filas.Inputs[Row Count Input 1]">
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado" componentClassID="Microsoft.Lookup" contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6" description="Busca el registro en DimEmpleado por staff_id" name="Buscar en DimEmpleado" usesDispositions="true" version="6">
+<properties>
+<property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT empleado_sk, staff_id, nombre_completo, email, phone, activo, tienda, nombre_gerente FROM dbo.DimEmpleado</property>
+<property dataType="System.String" name="SqlCommandParam">select * from (SELECT empleado_sk, staff_id, nombre_completo, email, phone, activo, tienda, nombre_gerente FROM dbo.DimEmpleado) [refTable]
+where [refTable].[staff_id] = ?</property>
+<property dataType="System.Int32" name="ConnectionType" typeConverter="LookupConnectionType">0</property>
+<property dataType="System.Int32" name="CacheType" typeConverter="CacheType">0</property>
+<property dataType="System.Int32" name="NoMatchBehavior" typeConverter="LookupNoMatchBehavior">1</property>
+<property dataType="System.Int32" name="NoMatchCachePercentage">0</property>
+<property dataType="System.Int32" name="MaxMemoryUsage">25</property>
+<property dataType="System.Int64" name="MaxMemoryUsage64">25</property>
+<property dataType="System.String" name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="empleado_sk" dataType="DT_I4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;referenceColumn name="staff_id" dataType="DT_I4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;referenceColumn name="nombre_completo" dataType="DT_STR" length="101" precision="0" scale="0" codePage="1252"/&gt;&lt;referenceColumn name="email" dataType="DT_STR" length="255" precision="0" scale="0" codePage="1252"/&gt;&lt;referenceColumn name="phone" dataType="DT_STR" length="25" precision="0" scale="0" codePage="1252"/&gt;&lt;referenceColumn name="activo" dataType="DT_STR" length="10" precision="0" scale="0" codePage="1252"/&gt;&lt;referenceColumn name="tienda" dataType="DT_STR" length="255" precision="0" scale="0" codePage="1252"/&gt;&lt;referenceColumn name="nombre_gerente" dataType="DT_STR" length="101" precision="0" scale="0" codePage="1252"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+<property dataType="System.String" name="ParameterMap" containsID="true">#{Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[staff_id]};</property>
+<property dataType="System.Int32" name="DefaultCodePage">1252</property>
+<property dataType="System.Boolean" name="TreatDuplicateKeysAsError">false</property>
+</properties>
+<connections>
+<connection refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Connections[OleDbConnection]" connectionManagerID="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}:external" connectionManagerRefId="Project.ConnectionManagers[OLE_BikeStoresDW]" description="Connection manager used to access lookup data." name="OleDbConnection" />
+</connections>
+<inputs>
+<input refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Inputs[Lookup Input]" name="Lookup Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Inputs[Lookup Input].Columns[staff_id]" cachedDataType="i4" cachedName="staff_id" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[staff_id]">
+<properties>
+<property dataType="System.String" name="JoinToReferenceColumn" description="Specifies the column in the reference table that a column joins.">staff_id</property>
+<property dataType="System.Null" name="CopyFromReferenceColumn" />
+</properties>
+</inputColumn>
+</inputColumns>
+<externalMetadataColumns />
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output]" errorOrTruncationOperation="Lookup" exclusionGroup="1" name="Lookup Match Output" synchronousInputId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Inputs[Lookup Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_nombre_completo]" codePage="1252" dataType="str" length="101" errorOrTruncationOperation="Copy Column" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_nombre_completo]" name="dw_nombre_completo" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="CopyFromReferenceColumn" description="Specifies the column in the reference table from which a column is copied.">nombre_completo</property>
+</properties>
+</outputColumn>
+<outputColumn refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_email]" codePage="1252" dataType="str" length="255" errorOrTruncationOperation="Copy Column" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_email]" name="dw_email" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="CopyFromReferenceColumn" description="Specifies the column in the reference table from which a column is copied.">email</property>
+</properties>
+</outputColumn>
+<outputColumn refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_phone]" codePage="1252" dataType="str" length="25" errorOrTruncationOperation="Copy Column" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_phone]" name="dw_phone" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="CopyFromReferenceColumn" description="Specifies the column in the reference table from which a column is copied.">phone</property>
+</properties>
+</outputColumn>
+<outputColumn refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_activo]" codePage="1252" dataType="str" length="10" errorOrTruncationOperation="Copy Column" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_activo]" name="dw_activo" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="CopyFromReferenceColumn" description="Specifies the column in the reference table from which a column is copied.">activo</property>
+</properties>
+</outputColumn>
+<outputColumn refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_tienda]" codePage="1252" dataType="str" length="255" errorOrTruncationOperation="Copy Column" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_tienda]" name="dw_tienda" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="CopyFromReferenceColumn" description="Specifies the column in the reference table from which a column is copied.">tienda</property>
+</properties>
+</outputColumn>
+<outputColumn refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_nombre_gerente]" codePage="1252" dataType="str" length="101" errorOrTruncationOperation="Copy Column" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_nombre_gerente]" name="dw_nombre_gerente" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="CopyFromReferenceColumn" description="Specifies the column in the reference table from which a column is copied.">nombre_gerente</property>
+</properties>
+</outputColumn>
+</outputColumns>
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup No Match Output]" description="Output for rows that have no lookup entries." exclusionGroup="1" name="Lookup No Match Output" synchronousInputId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Inputs[Lookup Input]">
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Error Output]" description="Error output." exclusionGroup="1" isErrorOut="true" name="Lookup Error Output" synchronousInputId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Inputs[Lookup Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="Registros que todavía no existen en DimEmpleado" name="Insertar nuevos en DimEmpleado" usesDispositions="true" version="4">
+<properties>
+<property dataType="System.Int32" name="CommandTimeout">0</property>
+<property dataType="System.String" name="OpenRowset">[dbo].[DimEmpleado]</property>
+<property dataType="System.String" name="OpenRowsetVariable"></property>
+<property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+<property dataType="System.Int32" name="DefaultCodePage">1252</property>
+<property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+<property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">3</property>
+<property dataType="System.Boolean" name="FastLoadKeepIdentity">false</property>
+<property dataType="System.Boolean" name="FastLoadKeepNulls">false</property>
+<property dataType="System.String" name="FastLoadOptions">CHECK_CONSTRAINTS</property>
+<property dataType="System.Int32" name="FastLoadMaxInsertCommitSize">2147483647</property>
+</properties>
+<connections>
+<connection refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Connections[OleDbConnection]" connectionManagerID="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}:external" connectionManagerRefId="Project.ConnectionManagers[OLE_BikeStoresDW]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+</connections>
+<inputs>
+<input refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].Columns[staff_id]" cachedDataType="i4" cachedName="staff_id" externalMetadataColumnId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[staff_id]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[staff_id]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].Columns[nombre_completo]" cachedCodepage="1252" cachedDataType="str" cachedLength="101" cachedName="nombre_completo" externalMetadataColumnId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[nombre_completo]" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[nombre_completo]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].Columns[email]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="email" externalMetadataColumnId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[email]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[email]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].Columns[phone]" cachedCodepage="1252" cachedDataType="str" cachedLength="25" cachedName="phone" externalMetadataColumnId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[phone]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[phone]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].Columns[activo]" cachedCodepage="1252" cachedDataType="str" cachedLength="10" cachedName="activo" externalMetadataColumnId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[activo]" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[activo]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].Columns[tienda]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="tienda" externalMetadataColumnId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[tienda]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[tienda]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].Columns[nombre_gerente]" cachedCodepage="1252" cachedDataType="str" cachedLength="101" cachedName="nombre_gerente" externalMetadataColumnId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[nombre_gerente]" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[nombre_gerente]" />
+</inputColumns>
+<externalMetadataColumns isUsed="True">
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[empleado_sk]" dataType="i4" name="empleado_sk" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[staff_id]" dataType="i4" name="staff_id" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[nombre_completo]" codePage="1252" dataType="str" length="101" name="nombre_completo" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[email]" codePage="1252" dataType="str" length="255" name="email" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[phone]" codePage="1252" dataType="str" length="25" name="phone" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[activo]" codePage="1252" dataType="str" length="10" name="activo" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[tienda]" codePage="1252" dataType="str" length="255" name="tienda" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input].ExternalColumns[nombre_gerente]" codePage="1252" dataType="str" length="101" name="nombre_gerente" />
+</externalMetadataColumns>
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar DimEmpleado\Detectar cambios" componentClassID="Microsoft.ConditionalSplit" contactInfo="Conditional Split;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0" description="Compara cada atributo del origen con el de la dimensión" name="Detectar cambios" usesDispositions="true">
+<inputs>
+<input refId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input]" description="Input to the Conditional Split Transformation" name="Conditional Split Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input].Columns[nombre_completo]" cachedCodepage="1252" cachedDataType="str" cachedLength="101" cachedName="nombre_completo" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[nombre_completo]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input].Columns[dw_nombre_completo]" cachedCodepage="1252" cachedDataType="str" cachedLength="101" cachedName="dw_nombre_completo" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_nombre_completo]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input].Columns[email]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="email" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[email]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input].Columns[dw_email]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="dw_email" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_email]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input].Columns[phone]" cachedCodepage="1252" cachedDataType="str" cachedLength="25" cachedName="phone" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[phone]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input].Columns[dw_phone]" cachedCodepage="1252" cachedDataType="str" cachedLength="25" cachedName="dw_phone" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_phone]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input].Columns[activo]" cachedCodepage="1252" cachedDataType="str" cachedLength="10" cachedName="activo" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[activo]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input].Columns[dw_activo]" cachedCodepage="1252" cachedDataType="str" cachedLength="10" cachedName="dw_activo" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_activo]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input].Columns[tienda]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="tienda" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[tienda]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input].Columns[dw_tienda]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="dw_tienda" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_tienda]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input].Columns[nombre_gerente]" cachedCodepage="1252" cachedDataType="str" cachedLength="101" cachedName="nombre_gerente" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[nombre_gerente]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input].Columns[dw_nombre_gerente]" cachedCodepage="1252" cachedDataType="str" cachedLength="101" cachedName="dw_nombre_gerente" lineageId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_nombre_gerente]" />
+</inputColumns>
+<externalMetadataColumns />
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar DimEmpleado\Detectar cambios.Outputs[Con cambios]" description="Output 1 of the Conditional Split Transformation" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" exclusionGroup="1" name="Con cambios" synchronousInputId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input]" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.Int32" name="EvaluationOrder">0</property>
+<property dataType="System.String" name="FriendlyExpression" containsID="true" expressionType="Notify">REPLACENULL((DT_WSTR,600)nombre_completo,"") != REPLACENULL((DT_WSTR,600)dw_nombre_completo,"") || REPLACENULL((DT_WSTR,600)email,"") != REPLACENULL((DT_WSTR,600)dw_email,"") || REPLACENULL((DT_WSTR,600)phone,"") != REPLACENULL((DT_WSTR,600)dw_phone,"") || REPLACENULL((DT_WSTR,600)activo,"") != REPLACENULL((DT_WSTR,600)dw_activo,"") || REPLACENULL((DT_WSTR,600)tienda,"") != REPLACENULL((DT_WSTR,600)dw_tienda,"") || REPLACENULL((DT_WSTR,600)nombre_gerente,"") != REPLACENULL((DT_WSTR,600)dw_nombre_gerente,"")</property>
+<property dataType="System.String" name="Expression" containsID="true">REPLACENULL((DT_WSTR,600)#{Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[nombre_completo]},"") != REPLACENULL((DT_WSTR,600)#{Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_nombre_completo]},"") || REPLACENULL((DT_WSTR,600)#{Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[email]},"") != REPLACENULL((DT_WSTR,600)#{Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_email]},"") || REPLACENULL((DT_WSTR,600)#{Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[phone]},"") != REPLACENULL((DT_WSTR,600)#{Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_phone]},"") || REPLACENULL((DT_WSTR,600)#{Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[activo]},"") != REPLACENULL((DT_WSTR,600)#{Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_activo]},"") || REPLACENULL((DT_WSTR,600)#{Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[tienda]},"") != REPLACENULL((DT_WSTR,600)#{Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_tienda]},"") || REPLACENULL((DT_WSTR,600)#{Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[nombre_gerente]},"") != REPLACENULL((DT_WSTR,600)#{Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output].Columns[dw_nombre_gerente]},"")</property>
+</properties>
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar DimEmpleado\Detectar cambios.Outputs[Sin cambios]" description="Default Output of the Conditional Split Transformation" exclusionGroup="1" name="Sin cambios" synchronousInputId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input]">
+<properties>
+<property dataType="System.Boolean" name="IsDefaultOut">true</property>
+</properties>
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar DimEmpleado\Detectar cambios.Outputs[Conditional Split Error Output]" description="Error Output of the Conditional Split Transformation" exclusionGroup="1" isErrorOut="true" name="Conditional Split Error Output" synchronousInputId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Outputs[Conditional Split Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar DimEmpleado\Detectar cambios.Outputs[Conditional Split Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar DimEmpleado\Detectar cambios.Outputs[Conditional Split Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar DimEmpleado\Detectar cambios.Outputs[Conditional Split Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="Registros que cambiaron: se sobrescriben (SCD1)" name="Staging DimEmpleado cambios" usesDispositions="true" version="4">
+<properties>
+<property dataType="System.Int32" name="CommandTimeout">0</property>
+<property dataType="System.String" name="OpenRowset">[stg].[DimEmpleado_Cambios]</property>
+<property dataType="System.String" name="OpenRowsetVariable"></property>
+<property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+<property dataType="System.Int32" name="DefaultCodePage">1252</property>
+<property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+<property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">3</property>
+<property dataType="System.Boolean" name="FastLoadKeepIdentity">false</property>
+<property dataType="System.Boolean" name="FastLoadKeepNulls">false</property>
+<property dataType="System.String" name="FastLoadOptions">CHECK_CONSTRAINTS</property>
+<property dataType="System.Int32" name="FastLoadMaxInsertCommitSize">2147483647</property>
+</properties>
+<connections>
+<connection refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Connections[OleDbConnection]" connectionManagerID="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}:external" connectionManagerRefId="Project.ConnectionManagers[OLE_BikeStoresDW]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+</connections>
+<inputs>
+<input refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].Columns[staff_id]" cachedDataType="i4" cachedName="staff_id" externalMetadataColumnId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[staff_id]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[staff_id]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].Columns[nombre_completo]" cachedCodepage="1252" cachedDataType="str" cachedLength="101" cachedName="nombre_completo" externalMetadataColumnId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[nombre_completo]" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[nombre_completo]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].Columns[email]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="email" externalMetadataColumnId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[email]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[email]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].Columns[phone]" cachedCodepage="1252" cachedDataType="str" cachedLength="25" cachedName="phone" externalMetadataColumnId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[phone]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[phone]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].Columns[activo]" cachedCodepage="1252" cachedDataType="str" cachedLength="10" cachedName="activo" externalMetadataColumnId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[activo]" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[activo]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].Columns[tienda]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="tienda" externalMetadataColumnId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[tienda]" lineageId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output].Columns[tienda]" />
+<inputColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].Columns[nombre_gerente]" cachedCodepage="1252" cachedDataType="str" cachedLength="101" cachedName="nombre_gerente" externalMetadataColumnId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[nombre_gerente]" lineageId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output].Columns[nombre_gerente]" />
+</inputColumns>
+<externalMetadataColumns isUsed="True">
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[staff_id]" dataType="i4" name="staff_id" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[nombre_completo]" codePage="1252" dataType="str" length="101" name="nombre_completo" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[email]" codePage="1252" dataType="str" length="255" name="email" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[phone]" codePage="1252" dataType="str" length="25" name="phone" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[activo]" codePage="1252" dataType="str" length="10" name="activo" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[tienda]" codePage="1252" dataType="str" length="255" name="tienda" />
+<externalMetadataColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input].ExternalColumns[nombre_gerente]" codePage="1252" dataType="str" length="101" name="nombre_gerente" />
+</externalMetadataColumns>
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+</components>
+<paths>
+<path refId="Package\Cargar DimEmpleado.Paths[OLE DB Source Output]" endId="Package\Cargar DimEmpleado\Calcular columnas.Inputs[Derived Column Input]" name="OLE DB Source Output" startId="Package\Cargar DimEmpleado\Origen staffs.Outputs[OLE DB Source Output]" />
+<path refId="Package\Cargar DimEmpleado.Paths[Derived Column Output]" endId="Package\Cargar DimEmpleado\Contar filas.Inputs[Row Count Input 1]" name="Derived Column Output" startId="Package\Cargar DimEmpleado\Calcular columnas.Outputs[Derived Column Output]" />
+<path refId="Package\Cargar DimEmpleado.Paths[Row Count Output 1]" endId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Inputs[Lookup Input]" name="Row Count Output 1" startId="Package\Cargar DimEmpleado\Contar filas.Outputs[Row Count Output 1]" />
+<path refId="Package\Cargar DimEmpleado.Paths[Lookup No Match Output]" endId="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado.Inputs[OLE DB Destination Input]" name="Lookup No Match Output" startId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup No Match Output]" />
+<path refId="Package\Cargar DimEmpleado.Paths[Lookup Match Output]" endId="Package\Cargar DimEmpleado\Detectar cambios.Inputs[Conditional Split Input]" name="Lookup Match Output" startId="Package\Cargar DimEmpleado\Buscar en DimEmpleado.Outputs[Lookup Match Output]" />
+<path refId="Package\Cargar DimEmpleado.Paths[Con cambios]" endId="Package\Cargar DimEmpleado\Staging DimEmpleado cambios.Inputs[OLE DB Destination Input]" name="Con cambios" startId="Package\Cargar DimEmpleado\Detectar cambios.Outputs[Con cambios]" />
+</paths>
+</pipeline>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Aplicar cambios"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Sobrescribe los registros que cambiaron (SCD1)"
+DTS:DTSID="{955773AA-436A-52AE-A626-BBFE723AF7C6}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Aplicar cambios"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_AplicarDimEmpleado" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Registrar fin"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Cierra el registro de etl_log con estado Exitoso y las filas procesadas"
+DTS:DTSID="{C3D89FAD-D0A2-5E95-98C2-D1909C7F6ED4}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Registrar fin"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LogFin ?, ?, 'Exitoso'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::LogId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::FilasCargadas" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+</DTS:Executables>
+<DTS:PrecedenceConstraints>
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{0D37997E-0079-5509-B1DF-C06440CDF94A}" DTS:From="Package\Registrar inicio" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\Limpiar staging" />
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{E4AC87FF-DD41-5930-9E5C-C25B811826C7}" DTS:From="Package\Limpiar staging" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\Cargar DimEmpleado" />
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 2]" DTS:CreationName="" DTS:DTSID="{97EB87EE-BC06-5D48-B267-65118D9CB4F3}" DTS:From="Package\Cargar DimEmpleado" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 2" DTS:To="Package\Aplicar cambios" />
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 3]" DTS:CreationName="" DTS:DTSID="{3424D3F0-20DA-5942-B5C1-CE10E013EF7B}" DTS:From="Package\Aplicar cambios" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 3" DTS:To="Package\Registrar fin" />
+</DTS:PrecedenceConstraints>
+<DTS:EventHandlers>
+<DTS:EventHandler
+DTS:refId="Package.EventHandlers[OnError]"
+DTS:CreationName="OnError"
+DTS:DTSID="{CEB2254A-8ED5-5D4F-97E9-09B71C0B21FB}"
+DTS:EventID="0"
+DTS:EventName="OnError"
+DTS:LocaleID="-1">
+<DTS:Variables>
+<DTS:Variable
+DTS:CreationName=""
+DTS:Description="The propagate property of the event"
+DTS:DTSID="{E6F012DA-DEE1-5448-9535-1DB561E61E8F}"
+DTS:IncludeInDebugDump="6789"
+DTS:Namespace="System"
+DTS:ObjectName="Propagate">
+<DTS:VariableValue DTS:DataType="11">-1</DTS:VariableValue>
+</DTS:Variable>
+</DTS:Variables>
+<DTS:Executables>
+<DTS:Executable
+DTS:refId="Package.EventHandlers[OnError]\Registrar error en etl_log"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Cierra el registro de la bitácora con estado Error y el mensaje"
+DTS:DTSID="{05287F53-FD6C-5496-9D38-586D4BA8DCF1}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Registrar error en etl_log"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LogFin ?, ?, 'Error', ?" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::LogId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::FilasCargadas" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="System::ErrorDescription" SQLTask:ParameterDirection="Input" SQLTask:DataType="129" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+</DTS:Executables>
+</DTS:EventHandler>
+</DTS:EventHandlers>
+<DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<Objects Version="8">
+<Package design-time-name="Package">
+<LayoutInfo>
+<GraphLayout Capacity="32" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+<NodeLayout Size="280,42" Id="Package\Registrar inicio" TopLeft="60,30" />
+<NodeLayout Size="280,42" Id="Package\Limpiar staging" TopLeft="60,130" />
+<NodeLayout Size="280,42" Id="Package\Cargar DimEmpleado" TopLeft="60,230" />
+<NodeLayout Size="280,42" Id="Package\Aplicar cambios" TopLeft="60,330" />
+<NodeLayout Size="280,42" Id="Package\Registrar fin" TopLeft="60,430" />
+</GraphLayout>
+</LayoutInfo>
+</Package>
+<TaskHost design-time-name="Package\Cargar DimEmpleado">
+<LayoutInfo>
+<GraphLayout Capacity="32" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+<NodeLayout Size="230,42" Id="Package\Cargar DimEmpleado\Origen staffs" TopLeft="300,30" />
+<NodeLayout Size="230,42" Id="Package\Cargar DimEmpleado\Calcular columnas" TopLeft="300,130" />
+<NodeLayout Size="230,42" Id="Package\Cargar DimEmpleado\Contar filas" TopLeft="300,230" />
+<NodeLayout Size="230,42" Id="Package\Cargar DimEmpleado\Buscar en DimEmpleado" TopLeft="300,330" />
+<NodeLayout Size="230,42" Id="Package\Cargar DimEmpleado\Insertar nuevos en DimEmpleado" TopLeft="40,440" />
+<NodeLayout Size="230,42" Id="Package\Cargar DimEmpleado\Detectar cambios" TopLeft="420,440" />
+<NodeLayout Size="230,42" Id="Package\Cargar DimEmpleado\Staging DimEmpleado cambios" TopLeft="420,550" />
+</GraphLayout>
+</LayoutInfo>
+</TaskHost>
+<DtsEventHandler design-time-name="Package.EventHandlers[OnError]">
+<LayoutInfo>
+<GraphLayout Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+<NodeLayout Size="260,42" Id="Package.EventHandlers[OnError]\Registrar error en etl_log" TopLeft="40,40" />
+</GraphLayout>
+</LayoutInfo>
+</DtsEventHandler>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>
