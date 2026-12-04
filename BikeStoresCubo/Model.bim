@@ -1,0 +1,947 @@
+{
+  "name": "SemanticModel",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "es-ES",
+    "description": "Cubo de ventas e inventario de BikeStores sobre BikeStoresDW",
+    "dataSources": [
+      {
+        "name": "BikeStoresDW",
+        "connectionString": "Provider=MSOLEDBSQL19.1;Data Source=localhost\\SQLDEV;Initial Catalog=BikeStoresDW;Integrated Security=SSPI;Persist Security Info=false;Use Encryption for Data=Optional",
+        "impersonationMode": "impersonateServiceAccount",
+        "annotations": [
+          {
+            "name": "ConnectionEditUISource",
+            "value": "SqlServer"
+          }
+        ]
+      }
+    ],
+    "tables": [
+      {
+        "name": "DimFecha",
+        "description": "Calendario (granularidad día). Tabla de fechas del modelo.",
+        "dataCategory": "Time",
+        "columns": [
+          {
+            "name": "fecha_key",
+            "dataType": "int64",
+            "sourceColumn": "fecha_key",
+            "isHidden": true,
+            "description": "AAAAMMDD; 99991231 = sin fecha",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "fecha",
+            "dataType": "dateTime",
+            "sourceColumn": "fecha",
+            "isKey": true,
+            "formatString": "dd/mm/yyyy",
+            "description": "Día. La fila 'Sin fecha' se carga como 31/12/9999 para que la tabla de fechas no tenga vacíos",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "dia",
+            "dataType": "int64",
+            "sourceColumn": "dia",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "dia_semana",
+            "dataType": "int64",
+            "sourceColumn": "dia_semana",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "nombre_dia",
+            "dataType": "string",
+            "sourceColumn": "nombre_dia",
+            "sortByColumn": "dia_semana",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "semana_anio",
+            "dataType": "int64",
+            "sourceColumn": "semana_anio",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "mes",
+            "dataType": "int64",
+            "sourceColumn": "mes",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "nombre_mes",
+            "dataType": "string",
+            "sourceColumn": "nombre_mes",
+            "sortByColumn": "mes",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "trimestre",
+            "dataType": "int64",
+            "sourceColumn": "trimestre",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "nombre_trimestre",
+            "dataType": "string",
+            "sourceColumn": "nombre_trimestre",
+            "sortByColumn": "trimestre",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "anio",
+            "dataType": "int64",
+            "sourceColumn": "anio",
+            "description": "Año",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "anio_mes",
+            "dataType": "string",
+            "sourceColumn": "anio_mes",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "es_fin_semana",
+            "dataType": "boolean",
+            "sourceColumn": "es_fin_semana",
+            "summarizeBy": "default"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimFecha",
+            "dataView": "full",
+            "source": {
+              "type": "query",
+              "query": "SELECT fecha_key,\n       ISNULL(fecha, CAST('9999-12-31' AS DATE)) AS fecha,\n       dia,\n       dia_semana,\n       nombre_dia,\n       semana_anio,\n       mes,\n       nombre_mes,\n       trimestre,\n       nombre_trimestre,\n       anio,\n       anio_mes,\n       es_fin_semana\nFROM dbo.DimFecha",
+              "dataSource": "BikeStoresDW"
+            }
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Calendario",
+            "levels": [
+              {
+                "name": "Año",
+                "ordinal": 0,
+                "column": "anio"
+              },
+              {
+                "name": "Trimestre",
+                "ordinal": 1,
+                "column": "nombre_trimestre"
+              },
+              {
+                "name": "Mes",
+                "ordinal": 2,
+                "column": "nombre_mes"
+              },
+              {
+                "name": "Día",
+                "ordinal": 3,
+                "column": "fecha"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DimTienda",
+        "description": "Sucursales (SCD tipo 1)",
+        "columns": [
+          {
+            "name": "tienda_sk",
+            "dataType": "int64",
+            "sourceColumn": "tienda_sk",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "store_id",
+            "dataType": "int64",
+            "sourceColumn": "store_id",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "store_name",
+            "dataType": "string",
+            "sourceColumn": "store_name",
+            "description": "Sucursal",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "phone",
+            "dataType": "string",
+            "sourceColumn": "phone",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "email",
+            "dataType": "string",
+            "sourceColumn": "email",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "street",
+            "dataType": "string",
+            "sourceColumn": "street",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "city",
+            "dataType": "string",
+            "sourceColumn": "city",
+            "dataCategory": "City",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "state",
+            "dataType": "string",
+            "sourceColumn": "state",
+            "dataCategory": "StateOrProvince",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "zip_code",
+            "dataType": "string",
+            "sourceColumn": "zip_code",
+            "dataCategory": "PostalCode",
+            "summarizeBy": "default"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimTienda",
+            "dataView": "full",
+            "source": {
+              "type": "query",
+              "query": "SELECT tienda_sk,\n       store_id,\n       store_name,\n       phone,\n       email,\n       street,\n       city,\n       state,\n       zip_code\nFROM dbo.DimTienda",
+              "dataSource": "BikeStoresDW"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimEmpleado",
+        "description": "Empleados (SCD tipo 1)",
+        "columns": [
+          {
+            "name": "empleado_sk",
+            "dataType": "int64",
+            "sourceColumn": "empleado_sk",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "staff_id",
+            "dataType": "int64",
+            "sourceColumn": "staff_id",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "nombre_completo",
+            "dataType": "string",
+            "sourceColumn": "nombre_completo",
+            "description": "Empleado (nombre apellidos)",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "email",
+            "dataType": "string",
+            "sourceColumn": "email",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "phone",
+            "dataType": "string",
+            "sourceColumn": "phone",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "activo",
+            "dataType": "string",
+            "sourceColumn": "activo",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "tienda",
+            "dataType": "string",
+            "sourceColumn": "tienda",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "nombre_gerente",
+            "dataType": "string",
+            "sourceColumn": "nombre_gerente",
+            "summarizeBy": "default"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimEmpleado",
+            "dataView": "full",
+            "source": {
+              "type": "query",
+              "query": "SELECT empleado_sk,\n       staff_id,\n       nombre_completo,\n       email,\n       phone,\n       activo,\n       tienda,\n       nombre_gerente\nFROM dbo.DimEmpleado",
+              "dataSource": "BikeStoresDW"
+            }
+          }
+        ]
+      },
+      {
+        "name": "DimCliente",
+        "description": "Clientes (SCD tipo 2: dirección histórica)",
+        "columns": [
+          {
+            "name": "cliente_sk",
+            "dataType": "int64",
+            "sourceColumn": "cliente_sk",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "customer_id",
+            "dataType": "int64",
+            "sourceColumn": "customer_id",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "nombre_completo",
+            "dataType": "string",
+            "sourceColumn": "nombre_completo",
+            "description": "Cliente (nombre apellidos)",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "phone",
+            "dataType": "string",
+            "sourceColumn": "phone",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "email",
+            "dataType": "string",
+            "sourceColumn": "email",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "street",
+            "dataType": "string",
+            "sourceColumn": "street",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "city",
+            "dataType": "string",
+            "sourceColumn": "city",
+            "dataCategory": "City",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "state",
+            "dataType": "string",
+            "sourceColumn": "state",
+            "dataCategory": "StateOrProvince",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "zip_code",
+            "dataType": "string",
+            "sourceColumn": "zip_code",
+            "dataCategory": "PostalCode",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "fecha_inicio",
+            "dataType": "dateTime",
+            "sourceColumn": "fecha_inicio",
+            "formatString": "dd/mm/yyyy hh:nn",
+            "description": "Inicio de vigencia de la versión (SCD2)",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "fecha_fin",
+            "dataType": "dateTime",
+            "sourceColumn": "fecha_fin",
+            "formatString": "dd/mm/yyyy hh:nn",
+            "description": "Fin de vigencia; vacío = versión actual",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "es_actual",
+            "dataType": "boolean",
+            "sourceColumn": "es_actual",
+            "summarizeBy": "default"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimCliente",
+            "dataView": "full",
+            "source": {
+              "type": "query",
+              "query": "SELECT cliente_sk,\n       customer_id,\n       nombre_completo,\n       phone,\n       email,\n       street,\n       city,\n       state,\n       zip_code,\n       fecha_inicio,\n       fecha_fin,\n       es_actual\nFROM dbo.DimCliente",
+              "dataSource": "BikeStoresDW"
+            }
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Geografía",
+            "levels": [
+              {
+                "name": "Estado",
+                "ordinal": 0,
+                "column": "state"
+              },
+              {
+                "name": "Ciudad",
+                "ordinal": 1,
+                "column": "city"
+              },
+              {
+                "name": "Cliente",
+                "ordinal": 2,
+                "column": "nombre_completo"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DimProducto",
+        "description": "Productos (SCD tipo 2: precio, marca y categoría históricos)",
+        "columns": [
+          {
+            "name": "producto_sk",
+            "dataType": "int64",
+            "sourceColumn": "producto_sk",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "product_id",
+            "dataType": "int64",
+            "sourceColumn": "product_id",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "product_name",
+            "dataType": "string",
+            "sourceColumn": "product_name",
+            "description": "Producto",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "marca",
+            "dataType": "string",
+            "sourceColumn": "marca",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "categoria",
+            "dataType": "string",
+            "sourceColumn": "categoria",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "model_year",
+            "dataType": "int64",
+            "sourceColumn": "model_year",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "list_price",
+            "dataType": "decimal",
+            "sourceColumn": "list_price",
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "fecha_inicio",
+            "dataType": "dateTime",
+            "sourceColumn": "fecha_inicio",
+            "formatString": "dd/mm/yyyy hh:nn",
+            "description": "Inicio de vigencia de la versión (SCD2)",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "fecha_fin",
+            "dataType": "dateTime",
+            "sourceColumn": "fecha_fin",
+            "formatString": "dd/mm/yyyy hh:nn",
+            "description": "Fin de vigencia; vacío = versión actual",
+            "summarizeBy": "default"
+          },
+          {
+            "name": "es_actual",
+            "dataType": "boolean",
+            "sourceColumn": "es_actual",
+            "summarizeBy": "default"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimProducto",
+            "dataView": "full",
+            "source": {
+              "type": "query",
+              "query": "SELECT producto_sk,\n       product_id,\n       product_name,\n       marca,\n       categoria,\n       model_year,\n       list_price,\n       fecha_inicio,\n       fecha_fin,\n       es_actual\nFROM dbo.DimProducto",
+              "dataSource": "BikeStoresDW"
+            }
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Categoría - Marca - Producto",
+            "levels": [
+              {
+                "name": "Categoría",
+                "ordinal": 0,
+                "column": "categoria"
+              },
+              {
+                "name": "Marca",
+                "ordinal": 1,
+                "column": "marca"
+              },
+              {
+                "name": "Producto",
+                "ordinal": 2,
+                "column": "product_name"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "DimOrden",
+        "description": "Órdenes y su estado (SCD tipo 1)",
+        "columns": [
+          {
+            "name": "orden_sk",
+            "dataType": "int64",
+            "sourceColumn": "orden_sk",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_id",
+            "dataType": "int64",
+            "sourceColumn": "order_id",
+            "description": "Número de orden",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_status",
+            "dataType": "int64",
+            "sourceColumn": "order_status",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "estado_descripcion",
+            "dataType": "string",
+            "sourceColumn": "estado_descripcion",
+            "description": "Estado de la orden",
+            "sortByColumn": "order_status",
+            "summarizeBy": "default"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "DimOrden",
+            "dataView": "full",
+            "source": {
+              "type": "query",
+              "query": "SELECT orden_sk,\n       order_id,\n       order_status,\n       estado_descripcion\nFROM dbo.DimOrden",
+              "dataSource": "BikeStoresDW"
+            }
+          }
+        ]
+      },
+      {
+        "name": "FactVentas",
+        "description": "Ventas: una fila por línea de orden",
+        "columns": [
+          {
+            "name": "fecha_orden_key",
+            "dataType": "int64",
+            "sourceColumn": "fecha_orden_key",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "fecha_requerida_key",
+            "dataType": "int64",
+            "sourceColumn": "fecha_requerida_key",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "fecha_envio_key",
+            "dataType": "int64",
+            "sourceColumn": "fecha_envio_key",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "producto_sk",
+            "dataType": "int64",
+            "sourceColumn": "producto_sk",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cliente_sk",
+            "dataType": "int64",
+            "sourceColumn": "cliente_sk",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "empleado_sk",
+            "dataType": "int64",
+            "sourceColumn": "empleado_sk",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "tienda_sk",
+            "dataType": "int64",
+            "sourceColumn": "tienda_sk",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "orden_sk",
+            "dataType": "int64",
+            "sourceColumn": "orden_sk",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "order_id",
+            "dataType": "int64",
+            "sourceColumn": "order_id",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "item_id",
+            "dataType": "int64",
+            "sourceColumn": "item_id",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cantidad",
+            "dataType": "int64",
+            "sourceColumn": "cantidad",
+            "isHidden": true,
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "precio_unitario",
+            "dataType": "decimal",
+            "sourceColumn": "precio_unitario",
+            "isHidden": true,
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "porcentaje_descuento",
+            "dataType": "decimal",
+            "sourceColumn": "porcentaje_descuento",
+            "isHidden": true,
+            "formatString": "0.00 %;-0.00 %;0.00 %",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "monto_bruto",
+            "dataType": "decimal",
+            "sourceColumn": "monto_bruto",
+            "isHidden": true,
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "monto_descuento",
+            "dataType": "decimal",
+            "sourceColumn": "monto_descuento",
+            "isHidden": true,
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00",
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "monto_neto",
+            "dataType": "decimal",
+            "sourceColumn": "monto_neto",
+            "isHidden": true,
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00",
+            "summarizeBy": "sum"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "FactVentas",
+            "dataView": "full",
+            "source": {
+              "type": "query",
+              "query": "SELECT fecha_orden_key,\n       fecha_requerida_key,\n       fecha_envio_key,\n       producto_sk,\n       cliente_sk,\n       empleado_sk,\n       tienda_sk,\n       orden_sk,\n       order_id,\n       item_id,\n       cantidad,\n       precio_unitario,\n       porcentaje_descuento,\n       monto_bruto,\n       monto_descuento,\n       monto_neto\nFROM dbo.FactVentas",
+              "dataSource": "BikeStoresDW"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Ventas",
+            "expression": "SUM(FactVentas[monto_neto])",
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00",
+            "description": "Ventas netas: cantidad x precio x (1 - descuento)",
+            "displayFolder": "Ventas"
+          },
+          {
+            "name": "Ventas Brutas",
+            "expression": "SUM(FactVentas[monto_bruto])",
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00",
+            "description": "Cantidad x precio, antes de descuento",
+            "displayFolder": "Ventas"
+          },
+          {
+            "name": "Total Descuentos",
+            "expression": "SUM(FactVentas[monto_descuento])",
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00",
+            "description": "Monto total descontado",
+            "displayFolder": "Ventas"
+          },
+          {
+            "name": "Cantidad Vendida",
+            "expression": "SUM(FactVentas[cantidad])",
+            "formatString": "#,0",
+            "description": "Unidades vendidas",
+            "displayFolder": "Ventas"
+          },
+          {
+            "name": "Cantidad Facturas",
+            "expression": "DISTINCTCOUNT(FactVentas[order_id])",
+            "formatString": "#,0",
+            "description": "Órdenes distintas (una factura por orden)",
+            "displayFolder": "Ventas"
+          },
+          {
+            "name": "Líneas de Venta",
+            "expression": "COUNTROWS(FactVentas)",
+            "formatString": "#,0",
+            "description": "Líneas de orden",
+            "displayFolder": "Ventas"
+          },
+          {
+            "name": "Ticket Promedio",
+            "expression": "DIVIDE([Total Ventas], [Cantidad Facturas])",
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00",
+            "description": "Venta neta promedio por factura",
+            "displayFolder": "Ventas"
+          },
+          {
+            "name": "% Descuento",
+            "expression": "DIVIDE([Total Descuentos], [Ventas Brutas])",
+            "formatString": "0.00 %;-0.00 %;0.00 %",
+            "description": "Descuento sobre las ventas brutas",
+            "displayFolder": "Ventas"
+          },
+          {
+            "name": "Ventas por Fecha de Envío",
+            "expression": "CALCULATE([Total Ventas], USERELATIONSHIP(FactVentas[fecha_envio_key], DimFecha[fecha_key]))",
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00",
+            "description": "Ventas netas ubicadas por fecha de envío (relación inactiva)",
+            "displayFolder": "Ventas por otra fecha"
+          },
+          {
+            "name": "Ventas por Fecha Requerida",
+            "expression": "CALCULATE([Total Ventas], USERELATIONSHIP(FactVentas[fecha_requerida_key], DimFecha[fecha_key]))",
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00",
+            "description": "Ventas netas ubicadas por fecha requerida (relación inactiva)",
+            "displayFolder": "Ventas por otra fecha"
+          }
+        ]
+      },
+      {
+        "name": "FactInventario",
+        "description": "Inventario: foto diaria por producto y tienda",
+        "columns": [
+          {
+            "name": "fecha_key",
+            "dataType": "int64",
+            "sourceColumn": "fecha_key",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "producto_sk",
+            "dataType": "int64",
+            "sourceColumn": "producto_sk",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "tienda_sk",
+            "dataType": "int64",
+            "sourceColumn": "tienda_sk",
+            "isHidden": true,
+            "summarizeBy": "none"
+          },
+          {
+            "name": "cantidad_inventario",
+            "dataType": "int64",
+            "sourceColumn": "cantidad_inventario",
+            "isHidden": true,
+            "summarizeBy": "sum"
+          },
+          {
+            "name": "valor_inventario",
+            "dataType": "decimal",
+            "sourceColumn": "valor_inventario",
+            "isHidden": true,
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00",
+            "summarizeBy": "sum"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "FactInventario",
+            "dataView": "full",
+            "source": {
+              "type": "query",
+              "query": "SELECT fecha_key,\n       producto_sk,\n       tienda_sk,\n       cantidad_inventario,\n       valor_inventario\nFROM dbo.FactInventario",
+              "dataSource": "BikeStoresDW"
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Total Inventario",
+            "expression": "VAR ultima = MAX(FactInventario[fecha_key])\nRETURN CALCULATE(SUM(FactInventario[cantidad_inventario]), FactInventario[fecha_key] = ultima)",
+            "formatString": "#,0",
+            "description": "Unidades en inventario en la foto más reciente del período",
+            "displayFolder": "Inventario"
+          },
+          {
+            "name": "Valor Inventario",
+            "expression": "VAR ultima = MAX(FactInventario[fecha_key])\nRETURN CALCULATE(SUM(FactInventario[valor_inventario]), FactInventario[fecha_key] = ultima)",
+            "formatString": "\\$#,0.00;-\\$#,0.00;\\$#,0.00",
+            "description": "Unidades x precio de lista en la foto más reciente del período",
+            "displayFolder": "Inventario"
+          },
+          {
+            "name": "Fecha Inventario",
+            "expression": "MAXX(FILTER(DimFecha, DimFecha[fecha_key] = MAX(FactInventario[fecha_key])), DimFecha[fecha])",
+            "formatString": "dd/mm/yyyy",
+            "description": "Fecha de la foto usada en las medidas de inventario",
+            "displayFolder": "Inventario"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "3ffc888e-788a-59ff-80e2-05052f0919ec",
+        "fromTable": "FactVentas",
+        "fromColumn": "fecha_orden_key",
+        "toTable": "DimFecha",
+        "toColumn": "fecha_key"
+      },
+      {
+        "name": "17512416-00cf-51a8-bb6b-5d47c1cbb80a",
+        "fromTable": "FactVentas",
+        "fromColumn": "fecha_requerida_key",
+        "toTable": "DimFecha",
+        "toColumn": "fecha_key",
+        "isActive": false
+      },
+      {
+        "name": "9ee6eea2-2f42-5d7b-938c-3bca5094eb9c",
+        "fromTable": "FactVentas",
+        "fromColumn": "fecha_envio_key",
+        "toTable": "DimFecha",
+        "toColumn": "fecha_key",
+        "isActive": false
+      },
+      {
+        "name": "570900c9-f91e-52d8-a224-7dc9755d7d45",
+        "fromTable": "FactVentas",
+        "fromColumn": "producto_sk",
+        "toTable": "DimProducto",
+        "toColumn": "producto_sk"
+      },
+      {
+        "name": "6f33584c-9be6-50a4-b3a2-4032ee3f37f9",
+        "fromTable": "FactVentas",
+        "fromColumn": "cliente_sk",
+        "toTable": "DimCliente",
+        "toColumn": "cliente_sk"
+      },
+      {
+        "name": "dd2ac3fe-4d0c-5a41-b4bc-3ac7aa79bc76",
+        "fromTable": "FactVentas",
+        "fromColumn": "empleado_sk",
+        "toTable": "DimEmpleado",
+        "toColumn": "empleado_sk"
+      },
+      {
+        "name": "65a00a5d-e046-5dae-8645-f4061934a70a",
+        "fromTable": "FactVentas",
+        "fromColumn": "tienda_sk",
+        "toTable": "DimTienda",
+        "toColumn": "tienda_sk"
+      },
+      {
+        "name": "70f19901-99a6-5cfe-9acf-2c34e6491326",
+        "fromTable": "FactVentas",
+        "fromColumn": "orden_sk",
+        "toTable": "DimOrden",
+        "toColumn": "orden_sk"
+      },
+      {
+        "name": "e36c60a9-110f-5dfa-b9cd-aec93c83f31b",
+        "fromTable": "FactInventario",
+        "fromColumn": "fecha_key",
+        "toTable": "DimFecha",
+        "toColumn": "fecha_key"
+      },
+      {
+        "name": "e1c46b7d-722d-5c4b-adeb-2c9b1c0409de",
+        "fromTable": "FactInventario",
+        "fromColumn": "producto_sk",
+        "toTable": "DimProducto",
+        "toColumn": "producto_sk"
+      },
+      {
+        "name": "8ae42fee-50c7-5f3b-981d-86743a234f22",
+        "fromTable": "FactInventario",
+        "fromColumn": "tienda_sk",
+        "toTable": "DimTienda",
+        "toColumn": "tienda_sk"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "ClientCompatibilityLevel",
+        "value": "700"
+      }
+    ]
+  },
+  "id": "SemanticModel"
+}

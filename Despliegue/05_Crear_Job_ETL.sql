@@ -1,14 +1,19 @@
 /* =====================================================================
    PROYECTO 3 - BASES DE DATOS II
-   Fase 4: Job de SQL Server Agent que ejecuta el ETL
+   Job de SQL Server Agent que ejecuta el ETL y procesa el cubo
    ---------------------------------------------------------------------
-   Requisitos: proyecto BikeStoresETL desplegado en SSISDB\BikeStores
-   (02_Desplegar_Proyecto.ps1) y el servicio SQL Server Agent corriendo.
+   Requisitos:
+     - Proyecto BikeStoresETL desplegado en SSISDB\BikeStores (02_Desplegar_Proyecto.ps1).
+     - Cubo BikeStoresCubo desplegado en SSAS (04_Desplegar_Cubo.ps1) y la
+       cuenta del Agent (NT Service\SQLAgent$<instancia>) como administradora de SSAS.
+     - El servicio SQL Server Agent corriendo.
 
    El Job:
      - Paso 1: ejecuta Master_ETL.dtsx desde el catálogo SSISDB, en modo
        sincrónico (el paso espera a que termine el paquete y falla si el
        paquete falla). Reintenta 1 vez a los 5 minutos.
+     - Paso 2 (solo si el paso 1 termina bien): procesa el cubo completo
+       (Process Full) con un comando TMSL en Analysis Services.
      - Programación: todos los días a las 2:00 a. m.
      - El historial queda en el Job (SQL Agent) y en los reportes de SSISDB.
    Se puede re-ejecutar: borra y recrea el Job.
@@ -25,7 +30,7 @@ IF EXISTS (SELECT 1 FROM msdb.dbo.sysjobs WHERE name = @job)
 EXEC msdb.dbo.sp_add_job
      @job_name         = @job,
      @enabled          = 1,
-     @description      = N'Proyecto 3: carga BikeStoresDW ejecutando Master_ETL.dtsx (SSISDB\BikeStores\BikeStoresETL)',
+     @description      = N'Proyecto 3: carga BikeStoresDW ejecutando Master_ETL.dtsx (SSISDB\BikeStores\BikeStoresETL) y procesa el cubo BikeStoresCubo',
      @category_name    = N'[Uncategorized (Local)]',
      @owner_login_name = NULL;   -- dueño = quien ejecuta el script (debe ser sysadmin)
 
@@ -44,6 +49,19 @@ EXEC msdb.dbo.sp_add_jobstep
      @subsystem         = N'SSIS',
      @command           = @cmd,
      @database_name     = N'master',
+     @on_success_action = 3,     -- ir al siguiente paso
+     @on_fail_action    = 2,     -- terminar con error
+     @retry_attempts    = 1,
+     @retry_interval    = 5;
+
+-- Paso 2: procesar el cubo (tipo "SQL Server Analysis Services Command").
+-- La instancia de SSAS tiene el mismo nombre que la del motor (SERVIDOR\SQLDEV).
+EXEC msdb.dbo.sp_add_jobstep
+     @job_name          = @job,
+     @step_name         = N'Procesar cubo BikeStoresCubo',
+     @subsystem         = N'ANALYSISCOMMAND',
+     @server            = @@SERVERNAME,
+     @command           = N'{ "refresh": { "type": "full", "objects": [ { "database": "BikeStoresCubo" } ] } }',
      @on_success_action = 1,     -- terminar con éxito
      @on_fail_action    = 2,     -- terminar con error
      @retry_attempts    = 1,
