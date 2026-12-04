@@ -1,0 +1,605 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/3/2026 5:10:00 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="KEYNER"
+  DTS:CreatorName="KEYNER\keyne"
+  DTS:Description="Carga DimProducto (SCD tipo 2) desde production.products con marca y categoría"
+  DTS:DTSID="{45F4447E-A4D4-5E88-A073-5ED3D796F379}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="17.0.1016.0"
+  DTS:LocaleID="5130"
+  DTS:ObjectName="Dim_Producto"
+  DTS:PackageType="5"
+  DTS:ProtectionLevel="0"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{BEC59EF0-91EA-563F-AD44-41C6BBA8911C}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+<DTS:Variables>
+<DTS:Variable
+DTS:CreationName=""
+DTS:DTSID="{71D4E12C-66B1-5C10-8A6B-E30277B99DC2}"
+DTS:IncludeInDebugDump="2345"
+DTS:Namespace="User"
+DTS:ObjectName="LogId">
+<DTS:VariableValue DTS:DataType="3">0</DTS:VariableValue>
+</DTS:Variable>
+<DTS:Variable
+DTS:CreationName=""
+DTS:DTSID="{14E1EC2A-3D63-5859-807C-0682F78D8332}"
+DTS:IncludeInDebugDump="2345"
+DTS:Namespace="User"
+DTS:ObjectName="FilasCargadas">
+<DTS:VariableValue DTS:DataType="3">0</DTS:VariableValue>
+</DTS:Variable>
+</DTS:Variables>
+<DTS:Executables>
+<DTS:Executable
+DTS:refId="Package\Registrar inicio"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Inserta una fila en etl_log (estado En proceso) y guarda su log_id"
+DTS:DTSID="{19367CB7-1514-547E-84F4-29B2DFD2EE98}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Registrar inicio"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LogInicio ?" SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+<SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::LogId" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="System::PackageName" SQLTask:ParameterDirection="Input" SQLTask:DataType="129" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Limpiar staging"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Vacía las tablas stg de DimProducto"
+DTS:DTSID="{A6DA3D91-E0C1-5D0A-8B74-DCEAEC79FDE1}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Limpiar staging"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LimpiarStaging 'DimProducto'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Cargar DimProducto"
+DTS:CreationName="Microsoft.Pipeline"
+DTS:DelayValidation="True"
+DTS:Description="Carga de DimProducto"
+DTS:DTSID="{07AB9B6B-EBC8-5C07-92C6-A565F18BC409}"
+DTS:ExecutableType="Microsoft.Pipeline"
+DTS:LocaleID="-1"
+DTS:ObjectName="Cargar DimProducto"
+DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+<DTS:Variables />
+<DTS:ObjectData>
+<pipeline version="1">
+<components>
+<component refId="Package\Cargar DimProducto\Origen products" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7" description="Lee los registros de la tabla origen para DimProducto" name="Origen products" usesDispositions="true" version="7">
+<properties>
+<property dataType="System.Int32" name="CommandTimeout">0</property>
+<property dataType="System.String" name="OpenRowset"></property>
+<property dataType="System.String" name="OpenRowsetVariable"></property>
+<property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT  p.product_id, p.product_name,
+        b.brand_name    AS marca,
+        c.category_name AS categoria,
+        p.model_year, p.list_price
+FROM production.products p
+JOIN production.brands b     ON b.brand_id    = p.brand_id
+JOIN production.categories c ON c.category_id = p.category_id</property>
+<property dataType="System.String" name="SqlCommandVariable"></property>
+<property dataType="System.Int32" name="DefaultCodePage">1252</property>
+<property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+<property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">2</property>
+<property dataType="System.String" name="ParameterMapping"></property>
+</properties>
+<connections>
+<connection refId="Package\Cargar DimProducto\Origen products.Connections[OleDbConnection]" connectionManagerID="{65F887DA-4DC9-5932-8DDE-4F9CFE426F44}:external" connectionManagerRefId="Project.ConnectionManagers[OLE_BikeStores]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+</connections>
+<outputs>
+<output refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_id]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].ExternalColumns[product_id]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_id]" name="product_id" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_name]" codePage="1252" dataType="str" length="255" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].ExternalColumns[product_name]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_name]" name="product_name" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[marca]" codePage="1252" dataType="str" length="255" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].ExternalColumns[marca]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[marca]" name="marca" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[categoria]" codePage="1252" dataType="str" length="255" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].ExternalColumns[categoria]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[categoria]" name="categoria" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[model_year]" dataType="i2" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].ExternalColumns[model_year]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[model_year]" name="model_year" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[list_price]" dataType="numeric" precision="10" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].ExternalColumns[list_price]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[list_price]" name="list_price" truncationRowDisposition="FailComponent" />
+</outputColumns>
+<externalMetadataColumns isUsed="True">
+<externalMetadataColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].ExternalColumns[product_id]" dataType="i4" name="product_id" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].ExternalColumns[product_name]" codePage="1252" dataType="str" length="255" name="product_name" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].ExternalColumns[marca]" codePage="1252" dataType="str" length="255" name="marca" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].ExternalColumns[categoria]" codePage="1252" dataType="str" length="255" name="categoria" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].ExternalColumns[model_year]" dataType="i2" name="model_year" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].ExternalColumns[list_price]" dataType="numeric" precision="10" scale="2" name="list_price" />
+</externalMetadataColumns>
+</output>
+<output refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[product_id]" dataType="i4" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[product_id]" name="product_id" />
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[product_name]" codePage="1252" dataType="str" length="255" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[product_name]" name="product_name" />
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[marca]" codePage="1252" dataType="str" length="255" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[marca]" name="marca" />
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[categoria]" codePage="1252" dataType="str" length="255" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[categoria]" name="categoria" />
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[model_year]" dataType="i2" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[model_year]" name="model_year" />
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[list_price]" dataType="numeric" precision="10" scale="2" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[list_price]" name="list_price" />
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar DimProducto\Calcular columnas" componentClassID="Microsoft.DerivedColumn" contactInfo="Derived Column;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0" description="Arma las columnas que no vienen directo del origen" name="Calcular columnas" usesDispositions="true">
+<inputs>
+<input refId="Package\Cargar DimProducto\Calcular columnas.Inputs[Derived Column Input]" description="Input to the Derived Column Transformation" name="Derived Column Input">
+<inputColumns>
+
+</inputColumns>
+<externalMetadataColumns />
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar DimProducto\Calcular columnas.Outputs[Derived Column Output]" description="Default Output of the Derived Column Transformation" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Cargar DimProducto\Calcular columnas.Inputs[Derived Column Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimProducto\Calcular columnas.Outputs[Derived Column Output].Columns[fecha_inicio]" dataType="dbTimeStamp" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Cargar DimProducto\Calcular columnas.Outputs[Derived Column Output].Columns[fecha_inicio]" name="fecha_inicio" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="Expression" containsID="true">(DT_DBTIMESTAMP)@[System::StartTime]</property>
+<property dataType="System.String" name="FriendlyExpression" containsID="true" expressionType="Notify">(DT_DBTIMESTAMP)@[System::StartTime]</property>
+</properties>
+</outputColumn>
+</outputColumns>
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar DimProducto\Calcular columnas.Outputs[Derived Column Error Output]" description="Error Output of the Derived Column Transformation" exclusionGroup="1" isErrorOut="true" name="Derived Column Error Output" synchronousInputId="Package\Cargar DimProducto\Calcular columnas.Inputs[Derived Column Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimProducto\Calcular columnas.Outputs[Derived Column Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar DimProducto\Calcular columnas.Outputs[Derived Column Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar DimProducto\Calcular columnas.Outputs[Derived Column Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar DimProducto\Calcular columnas.Outputs[Derived Column Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar DimProducto\Contar filas" componentClassID="Microsoft.RowCount" contactInfo="Row Count;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0" description="Counts the rows in a dataset." name="Contar filas">
+<properties>
+<property dataType="System.String" name="VariableName">User::FilasCargadas</property>
+</properties>
+<inputs>
+<input refId="Package\Cargar DimProducto\Contar filas.Inputs[Row Count Input 1]" hasSideEffects="true" name="Row Count Input 1">
+<externalMetadataColumns />
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar DimProducto\Contar filas.Outputs[Row Count Output 1]" name="Row Count Output 1" synchronousInputId="Package\Cargar DimProducto\Contar filas.Inputs[Row Count Input 1]">
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar DimProducto\Buscar en DimProducto" componentClassID="Microsoft.Lookup" contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6" description="Busca la versión vigente en DimProducto por product_id" name="Buscar en DimProducto" usesDispositions="true" version="6">
+<properties>
+<property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT producto_sk, product_id, product_name, model_year, list_price, marca, categoria FROM dbo.DimProducto WHERE fecha_fin IS NULL</property>
+<property dataType="System.String" name="SqlCommandParam">select * from (SELECT producto_sk, product_id, product_name, model_year, list_price, marca, categoria FROM dbo.DimProducto WHERE fecha_fin IS NULL) [refTable]
+where [refTable].[product_id] = ?</property>
+<property dataType="System.Int32" name="ConnectionType" typeConverter="LookupConnectionType">0</property>
+<property dataType="System.Int32" name="CacheType" typeConverter="CacheType">0</property>
+<property dataType="System.Int32" name="NoMatchBehavior" typeConverter="LookupNoMatchBehavior">1</property>
+<property dataType="System.Int32" name="NoMatchCachePercentage">0</property>
+<property dataType="System.Int32" name="MaxMemoryUsage">25</property>
+<property dataType="System.Int64" name="MaxMemoryUsage64">25</property>
+<property dataType="System.String" name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="producto_sk" dataType="DT_I4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;referenceColumn name="product_id" dataType="DT_I4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;referenceColumn name="product_name" dataType="DT_STR" length="255" precision="0" scale="0" codePage="1252"/&gt;&lt;referenceColumn name="model_year" dataType="DT_I2" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;referenceColumn name="list_price" dataType="DT_NUMERIC" length="0" precision="10" scale="2" codePage="0"/&gt;&lt;referenceColumn name="marca" dataType="DT_STR" length="255" precision="0" scale="0" codePage="1252"/&gt;&lt;referenceColumn name="categoria" dataType="DT_STR" length="255" precision="0" scale="0" codePage="1252"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+<property dataType="System.String" name="ParameterMap" containsID="true">#{Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_id]};</property>
+<property dataType="System.Int32" name="DefaultCodePage">1252</property>
+<property dataType="System.Boolean" name="TreatDuplicateKeysAsError">false</property>
+</properties>
+<connections>
+<connection refId="Package\Cargar DimProducto\Buscar en DimProducto.Connections[OleDbConnection]" connectionManagerID="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}:external" connectionManagerRefId="Project.ConnectionManagers[OLE_BikeStoresDW]" description="Connection manager used to access lookup data." name="OleDbConnection" />
+</connections>
+<inputs>
+<input refId="Package\Cargar DimProducto\Buscar en DimProducto.Inputs[Lookup Input]" name="Lookup Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar DimProducto\Buscar en DimProducto.Inputs[Lookup Input].Columns[product_id]" cachedDataType="i4" cachedName="product_id" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_id]">
+<properties>
+<property dataType="System.String" name="JoinToReferenceColumn" description="Specifies the column in the reference table that a column joins.">product_id</property>
+<property dataType="System.Null" name="CopyFromReferenceColumn" />
+</properties>
+</inputColumn>
+</inputColumns>
+<externalMetadataColumns />
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output]" errorOrTruncationOperation="Lookup" exclusionGroup="1" name="Lookup Match Output" synchronousInputId="Package\Cargar DimProducto\Buscar en DimProducto.Inputs[Lookup Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_product_name]" codePage="1252" dataType="str" length="255" errorOrTruncationOperation="Copy Column" lineageId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_product_name]" name="dw_product_name" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="CopyFromReferenceColumn" description="Specifies the column in the reference table from which a column is copied.">product_name</property>
+</properties>
+</outputColumn>
+<outputColumn refId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_model_year]" dataType="i2" errorOrTruncationOperation="Copy Column" lineageId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_model_year]" name="dw_model_year" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="CopyFromReferenceColumn" description="Specifies the column in the reference table from which a column is copied.">model_year</property>
+</properties>
+</outputColumn>
+<outputColumn refId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_list_price]" dataType="numeric" precision="10" scale="2" errorOrTruncationOperation="Copy Column" lineageId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_list_price]" name="dw_list_price" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="CopyFromReferenceColumn" description="Specifies the column in the reference table from which a column is copied.">list_price</property>
+</properties>
+</outputColumn>
+<outputColumn refId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_marca]" codePage="1252" dataType="str" length="255" errorOrTruncationOperation="Copy Column" lineageId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_marca]" name="dw_marca" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="CopyFromReferenceColumn" description="Specifies the column in the reference table from which a column is copied.">marca</property>
+</properties>
+</outputColumn>
+<outputColumn refId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_categoria]" codePage="1252" dataType="str" length="255" errorOrTruncationOperation="Copy Column" lineageId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_categoria]" name="dw_categoria" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="CopyFromReferenceColumn" description="Specifies the column in the reference table from which a column is copied.">categoria</property>
+</properties>
+</outputColumn>
+</outputColumns>
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup No Match Output]" description="Output for rows that have no lookup entries." exclusionGroup="1" name="Lookup No Match Output" synchronousInputId="Package\Cargar DimProducto\Buscar en DimProducto.Inputs[Lookup Input]">
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Error Output]" description="Error output." exclusionGroup="1" isErrorOut="true" name="Lookup Error Output" synchronousInputId="Package\Cargar DimProducto\Buscar en DimProducto.Inputs[Lookup Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="Registros que todavía no existen en DimProducto" name="Insertar nuevos en DimProducto" usesDispositions="true" version="4">
+<properties>
+<property dataType="System.Int32" name="CommandTimeout">0</property>
+<property dataType="System.String" name="OpenRowset">[dbo].[DimProducto]</property>
+<property dataType="System.String" name="OpenRowsetVariable"></property>
+<property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+<property dataType="System.Int32" name="DefaultCodePage">1252</property>
+<property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+<property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">3</property>
+<property dataType="System.Boolean" name="FastLoadKeepIdentity">false</property>
+<property dataType="System.Boolean" name="FastLoadKeepNulls">false</property>
+<property dataType="System.String" name="FastLoadOptions">CHECK_CONSTRAINTS</property>
+<property dataType="System.Int32" name="FastLoadMaxInsertCommitSize">2147483647</property>
+</properties>
+<connections>
+<connection refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Connections[OleDbConnection]" connectionManagerID="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}:external" connectionManagerRefId="Project.ConnectionManagers[OLE_BikeStoresDW]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+</connections>
+<inputs>
+<input refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].Columns[product_id]" cachedDataType="i4" cachedName="product_id" externalMetadataColumnId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[product_id]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_id]" />
+<inputColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].Columns[product_name]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="product_name" externalMetadataColumnId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[product_name]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_name]" />
+<inputColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].Columns[model_year]" cachedDataType="i2" cachedName="model_year" externalMetadataColumnId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[model_year]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[model_year]" />
+<inputColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].Columns[list_price]" cachedDataType="numeric" cachedPrecision="10" cachedScale="2" cachedName="list_price" externalMetadataColumnId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[list_price]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[list_price]" />
+<inputColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].Columns[marca]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="marca" externalMetadataColumnId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[marca]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[marca]" />
+<inputColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].Columns[categoria]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="categoria" externalMetadataColumnId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[categoria]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[categoria]" />
+<inputColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].Columns[fecha_inicio]" cachedDataType="dbTimeStamp" cachedName="fecha_inicio" externalMetadataColumnId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[fecha_inicio]" lineageId="Package\Cargar DimProducto\Calcular columnas.Outputs[Derived Column Output].Columns[fecha_inicio]" />
+</inputColumns>
+<externalMetadataColumns isUsed="True">
+<externalMetadataColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[producto_sk]" dataType="i4" name="producto_sk" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[product_id]" dataType="i4" name="product_id" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[product_name]" codePage="1252" dataType="str" length="255" name="product_name" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[marca]" codePage="1252" dataType="str" length="255" name="marca" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[categoria]" codePage="1252" dataType="str" length="255" name="categoria" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[model_year]" dataType="i2" name="model_year" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[list_price]" dataType="numeric" precision="10" scale="2" name="list_price" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[fecha_inicio]" dataType="dbTimeStamp" name="fecha_inicio" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[fecha_fin]" dataType="dbTimeStamp" name="fecha_fin" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input].ExternalColumns[es_actual]" dataType="bool" name="es_actual" />
+</externalMetadataColumns>
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar DimProducto\Detectar cambios" componentClassID="Microsoft.ConditionalSplit" contactInfo="Conditional Split;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0" description="Compara cada atributo del origen con la versión vigente de la dimensión" name="Detectar cambios" usesDispositions="true">
+<inputs>
+<input refId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input]" description="Input to the Conditional Split Transformation" name="Conditional Split Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input].Columns[list_price]" cachedDataType="numeric" cachedPrecision="10" cachedScale="2" cachedName="list_price" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[list_price]" />
+<inputColumn refId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input].Columns[dw_list_price]" cachedDataType="numeric" cachedPrecision="10" cachedScale="2" cachedName="dw_list_price" lineageId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_list_price]" />
+<inputColumn refId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input].Columns[marca]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="marca" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[marca]" />
+<inputColumn refId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input].Columns[dw_marca]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="dw_marca" lineageId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_marca]" />
+<inputColumn refId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input].Columns[categoria]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="categoria" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[categoria]" />
+<inputColumn refId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input].Columns[dw_categoria]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="dw_categoria" lineageId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_categoria]" />
+<inputColumn refId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input].Columns[product_name]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="product_name" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_name]" />
+<inputColumn refId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input].Columns[dw_product_name]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="dw_product_name" lineageId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_product_name]" />
+<inputColumn refId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input].Columns[model_year]" cachedDataType="i2" cachedName="model_year" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[model_year]" />
+<inputColumn refId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input].Columns[dw_model_year]" cachedDataType="i2" cachedName="dw_model_year" lineageId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_model_year]" />
+</inputColumns>
+<externalMetadataColumns />
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar DimProducto\Detectar cambios.Outputs[Cambio historico]" description="Output 1 of the Conditional Split Transformation" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" exclusionGroup="1" name="Cambio historico" synchronousInputId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input]" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.Int32" name="EvaluationOrder">0</property>
+<property dataType="System.String" name="FriendlyExpression" containsID="true" expressionType="Notify">REPLACENULL((DT_WSTR,600)list_price,"") != REPLACENULL((DT_WSTR,600)dw_list_price,"") || REPLACENULL((DT_WSTR,600)marca,"") != REPLACENULL((DT_WSTR,600)dw_marca,"") || REPLACENULL((DT_WSTR,600)categoria,"") != REPLACENULL((DT_WSTR,600)dw_categoria,"")</property>
+<property dataType="System.String" name="Expression" containsID="true">REPLACENULL((DT_WSTR,600)#{Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[list_price]},"") != REPLACENULL((DT_WSTR,600)#{Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_list_price]},"") || REPLACENULL((DT_WSTR,600)#{Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[marca]},"") != REPLACENULL((DT_WSTR,600)#{Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_marca]},"") || REPLACENULL((DT_WSTR,600)#{Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[categoria]},"") != REPLACENULL((DT_WSTR,600)#{Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_categoria]},"")</property>
+</properties>
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar DimProducto\Detectar cambios.Outputs[Cambio tipo 1]" description="Output 2 of the Conditional Split Transformation" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" exclusionGroup="1" name="Cambio tipo 1" synchronousInputId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input]" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.Int32" name="EvaluationOrder">1</property>
+<property dataType="System.String" name="FriendlyExpression" containsID="true" expressionType="Notify">REPLACENULL((DT_WSTR,600)product_name,"") != REPLACENULL((DT_WSTR,600)dw_product_name,"") || REPLACENULL((DT_WSTR,600)model_year,"") != REPLACENULL((DT_WSTR,600)dw_model_year,"")</property>
+<property dataType="System.String" name="Expression" containsID="true">REPLACENULL((DT_WSTR,600)#{Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_name]},"") != REPLACENULL((DT_WSTR,600)#{Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_product_name]},"") || REPLACENULL((DT_WSTR,600)#{Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[model_year]},"") != REPLACENULL((DT_WSTR,600)#{Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output].Columns[dw_model_year]},"")</property>
+</properties>
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar DimProducto\Detectar cambios.Outputs[Sin cambios]" description="Default Output of the Conditional Split Transformation" exclusionGroup="1" name="Sin cambios" synchronousInputId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input]">
+<properties>
+<property dataType="System.Boolean" name="IsDefaultOut">true</property>
+</properties>
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar DimProducto\Detectar cambios.Outputs[Conditional Split Error Output]" description="Error Output of the Conditional Split Transformation" exclusionGroup="1" isErrorOut="true" name="Conditional Split Error Output" synchronousInputId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimProducto\Detectar cambios.Outputs[Conditional Split Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar DimProducto\Detectar cambios.Outputs[Conditional Split Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar DimProducto\Detectar cambios.Outputs[Conditional Split Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar DimProducto\Detectar cambios.Outputs[Conditional Split Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar DimProducto\Staging DimProducto historico" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="Cambió un atributo histórico: se crea una versión nueva" name="Staging DimProducto historico" usesDispositions="true" version="4">
+<properties>
+<property dataType="System.Int32" name="CommandTimeout">0</property>
+<property dataType="System.String" name="OpenRowset">[stg].[DimProducto_Historico]</property>
+<property dataType="System.String" name="OpenRowsetVariable"></property>
+<property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+<property dataType="System.Int32" name="DefaultCodePage">1252</property>
+<property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+<property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">3</property>
+<property dataType="System.Boolean" name="FastLoadKeepIdentity">false</property>
+<property dataType="System.Boolean" name="FastLoadKeepNulls">false</property>
+<property dataType="System.String" name="FastLoadOptions">CHECK_CONSTRAINTS</property>
+<property dataType="System.Int32" name="FastLoadMaxInsertCommitSize">2147483647</property>
+</properties>
+<connections>
+<connection refId="Package\Cargar DimProducto\Staging DimProducto historico.Connections[OleDbConnection]" connectionManagerID="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}:external" connectionManagerRefId="Project.ConnectionManagers[OLE_BikeStoresDW]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+</connections>
+<inputs>
+<input refId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].Columns[product_id]" cachedDataType="i4" cachedName="product_id" externalMetadataColumnId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].ExternalColumns[product_id]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_id]" />
+<inputColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].Columns[product_name]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="product_name" externalMetadataColumnId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].ExternalColumns[product_name]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_name]" />
+<inputColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].Columns[model_year]" cachedDataType="i2" cachedName="model_year" externalMetadataColumnId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].ExternalColumns[model_year]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[model_year]" />
+<inputColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].Columns[list_price]" cachedDataType="numeric" cachedPrecision="10" cachedScale="2" cachedName="list_price" externalMetadataColumnId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].ExternalColumns[list_price]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[list_price]" />
+<inputColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].Columns[marca]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="marca" externalMetadataColumnId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].ExternalColumns[marca]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[marca]" />
+<inputColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].Columns[categoria]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="categoria" externalMetadataColumnId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].ExternalColumns[categoria]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[categoria]" />
+</inputColumns>
+<externalMetadataColumns isUsed="True">
+<externalMetadataColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].ExternalColumns[product_id]" dataType="i4" name="product_id" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].ExternalColumns[product_name]" codePage="1252" dataType="str" length="255" name="product_name" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].ExternalColumns[marca]" codePage="1252" dataType="str" length="255" name="marca" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].ExternalColumns[categoria]" codePage="1252" dataType="str" length="255" name="categoria" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].ExternalColumns[model_year]" dataType="i2" name="model_year" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input].ExternalColumns[list_price]" dataType="numeric" precision="10" scale="2" name="list_price" />
+</externalMetadataColumns>
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar DimProducto\Staging DimProducto historico.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar DimProducto\Staging DimProducto historico.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar DimProducto\Staging DimProducto historico.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar DimProducto\Staging DimProducto historico.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar DimProducto\Staging DimProducto tipo 1" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="Cambió un atributo tipo 1: se sobrescribe" name="Staging DimProducto tipo 1" usesDispositions="true" version="4">
+<properties>
+<property dataType="System.Int32" name="CommandTimeout">0</property>
+<property dataType="System.String" name="OpenRowset">[stg].[DimProducto_Tipo1]</property>
+<property dataType="System.String" name="OpenRowsetVariable"></property>
+<property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+<property dataType="System.Int32" name="DefaultCodePage">1252</property>
+<property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+<property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">3</property>
+<property dataType="System.Boolean" name="FastLoadKeepIdentity">false</property>
+<property dataType="System.Boolean" name="FastLoadKeepNulls">false</property>
+<property dataType="System.String" name="FastLoadOptions">CHECK_CONSTRAINTS</property>
+<property dataType="System.Int32" name="FastLoadMaxInsertCommitSize">2147483647</property>
+</properties>
+<connections>
+<connection refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Connections[OleDbConnection]" connectionManagerID="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}:external" connectionManagerRefId="Project.ConnectionManagers[OLE_BikeStoresDW]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+</connections>
+<inputs>
+<input refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].Columns[product_id]" cachedDataType="i4" cachedName="product_id" externalMetadataColumnId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].ExternalColumns[product_id]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_id]" />
+<inputColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].Columns[product_name]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="product_name" externalMetadataColumnId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].ExternalColumns[product_name]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[product_name]" />
+<inputColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].Columns[model_year]" cachedDataType="i2" cachedName="model_year" externalMetadataColumnId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].ExternalColumns[model_year]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[model_year]" />
+<inputColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].Columns[list_price]" cachedDataType="numeric" cachedPrecision="10" cachedScale="2" cachedName="list_price" externalMetadataColumnId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].ExternalColumns[list_price]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[list_price]" />
+<inputColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].Columns[marca]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="marca" externalMetadataColumnId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].ExternalColumns[marca]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[marca]" />
+<inputColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].Columns[categoria]" cachedCodepage="1252" cachedDataType="str" cachedLength="255" cachedName="categoria" externalMetadataColumnId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].ExternalColumns[categoria]" lineageId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output].Columns[categoria]" />
+</inputColumns>
+<externalMetadataColumns isUsed="True">
+<externalMetadataColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].ExternalColumns[product_id]" dataType="i4" name="product_id" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].ExternalColumns[product_name]" codePage="1252" dataType="str" length="255" name="product_name" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].ExternalColumns[marca]" codePage="1252" dataType="str" length="255" name="marca" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].ExternalColumns[categoria]" codePage="1252" dataType="str" length="255" name="categoria" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].ExternalColumns[model_year]" dataType="i2" name="model_year" />
+<externalMetadataColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input].ExternalColumns[list_price]" dataType="numeric" precision="10" scale="2" name="list_price" />
+</externalMetadataColumns>
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+</components>
+<paths>
+<path refId="Package\Cargar DimProducto.Paths[OLE DB Source Output]" endId="Package\Cargar DimProducto\Calcular columnas.Inputs[Derived Column Input]" name="OLE DB Source Output" startId="Package\Cargar DimProducto\Origen products.Outputs[OLE DB Source Output]" />
+<path refId="Package\Cargar DimProducto.Paths[Derived Column Output]" endId="Package\Cargar DimProducto\Contar filas.Inputs[Row Count Input 1]" name="Derived Column Output" startId="Package\Cargar DimProducto\Calcular columnas.Outputs[Derived Column Output]" />
+<path refId="Package\Cargar DimProducto.Paths[Row Count Output 1]" endId="Package\Cargar DimProducto\Buscar en DimProducto.Inputs[Lookup Input]" name="Row Count Output 1" startId="Package\Cargar DimProducto\Contar filas.Outputs[Row Count Output 1]" />
+<path refId="Package\Cargar DimProducto.Paths[Lookup No Match Output]" endId="Package\Cargar DimProducto\Insertar nuevos en DimProducto.Inputs[OLE DB Destination Input]" name="Lookup No Match Output" startId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup No Match Output]" />
+<path refId="Package\Cargar DimProducto.Paths[Lookup Match Output]" endId="Package\Cargar DimProducto\Detectar cambios.Inputs[Conditional Split Input]" name="Lookup Match Output" startId="Package\Cargar DimProducto\Buscar en DimProducto.Outputs[Lookup Match Output]" />
+<path refId="Package\Cargar DimProducto.Paths[Cambio historico]" endId="Package\Cargar DimProducto\Staging DimProducto historico.Inputs[OLE DB Destination Input]" name="Cambio historico" startId="Package\Cargar DimProducto\Detectar cambios.Outputs[Cambio historico]" />
+<path refId="Package\Cargar DimProducto.Paths[Cambio tipo 1]" endId="Package\Cargar DimProducto\Staging DimProducto tipo 1.Inputs[OLE DB Destination Input]" name="Cambio tipo 1" startId="Package\Cargar DimProducto\Detectar cambios.Outputs[Cambio tipo 1]" />
+</paths>
+</pipeline>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Aplicar cambios"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Cierra versiones vigentes, inserta versiones nuevas y sobrescribe atributos tipo 1"
+DTS:DTSID="{955773AA-436A-52AE-A626-BBFE723AF7C6}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Aplicar cambios"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_AplicarDimProducto ?" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="System::StartTime" SQLTask:ParameterDirection="Input" SQLTask:DataType="7" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Registrar fin"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Cierra el registro de etl_log con estado Exitoso y las filas procesadas"
+DTS:DTSID="{C3D89FAD-D0A2-5E95-98C2-D1909C7F6ED4}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Registrar fin"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LogFin ?, ?, 'Exitoso'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::LogId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::FilasCargadas" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+</DTS:Executables>
+<DTS:PrecedenceConstraints>
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{0D37997E-0079-5509-B1DF-C06440CDF94A}" DTS:From="Package\Registrar inicio" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\Limpiar staging" />
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{E4AC87FF-DD41-5930-9E5C-C25B811826C7}" DTS:From="Package\Limpiar staging" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\Cargar DimProducto" />
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 2]" DTS:CreationName="" DTS:DTSID="{97EB87EE-BC06-5D48-B267-65118D9CB4F3}" DTS:From="Package\Cargar DimProducto" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 2" DTS:To="Package\Aplicar cambios" />
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 3]" DTS:CreationName="" DTS:DTSID="{3424D3F0-20DA-5942-B5C1-CE10E013EF7B}" DTS:From="Package\Aplicar cambios" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 3" DTS:To="Package\Registrar fin" />
+</DTS:PrecedenceConstraints>
+<DTS:EventHandlers>
+<DTS:EventHandler
+DTS:refId="Package.EventHandlers[OnError]"
+DTS:CreationName="OnError"
+DTS:DTSID="{07668CDB-8627-5E01-8F4C-9D2851BB01AA}"
+DTS:EventID="0"
+DTS:EventName="OnError"
+DTS:LocaleID="-1">
+<DTS:Variables>
+<DTS:Variable
+DTS:CreationName=""
+DTS:Description="The propagate property of the event"
+DTS:DTSID="{5DD51295-B1CE-59C4-9B7D-87262EB124DF}"
+DTS:IncludeInDebugDump="6789"
+DTS:Namespace="System"
+DTS:ObjectName="Propagate">
+<DTS:VariableValue DTS:DataType="11">-1</DTS:VariableValue>
+</DTS:Variable>
+</DTS:Variables>
+<DTS:Executables>
+<DTS:Executable
+DTS:refId="Package.EventHandlers[OnError]\Registrar error en etl_log"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Cierra el registro de la bitácora con estado Error y el mensaje"
+DTS:DTSID="{05287F53-FD6C-5496-9D38-586D4BA8DCF1}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Registrar error en etl_log"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LogFin ?, ?, 'Error', ?" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::LogId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::FilasCargadas" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="System::ErrorDescription" SQLTask:ParameterDirection="Input" SQLTask:DataType="129" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+</DTS:Executables>
+</DTS:EventHandler>
+</DTS:EventHandlers>
+<DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<Objects Version="8">
+<Package design-time-name="Package">
+<LayoutInfo>
+<GraphLayout Capacity="32" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+<NodeLayout Size="280,42" Id="Package\Registrar inicio" TopLeft="60,30" />
+<NodeLayout Size="280,42" Id="Package\Limpiar staging" TopLeft="60,130" />
+<NodeLayout Size="280,42" Id="Package\Cargar DimProducto" TopLeft="60,230" />
+<NodeLayout Size="280,42" Id="Package\Aplicar cambios" TopLeft="60,330" />
+<NodeLayout Size="280,42" Id="Package\Registrar fin" TopLeft="60,430" />
+</GraphLayout>
+</LayoutInfo>
+</Package>
+<TaskHost design-time-name="Package\Cargar DimProducto">
+<LayoutInfo>
+<GraphLayout Capacity="32" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+<NodeLayout Size="230,42" Id="Package\Cargar DimProducto\Origen products" TopLeft="300,30" />
+<NodeLayout Size="230,42" Id="Package\Cargar DimProducto\Calcular columnas" TopLeft="300,130" />
+<NodeLayout Size="230,42" Id="Package\Cargar DimProducto\Contar filas" TopLeft="300,230" />
+<NodeLayout Size="230,42" Id="Package\Cargar DimProducto\Buscar en DimProducto" TopLeft="300,330" />
+<NodeLayout Size="230,42" Id="Package\Cargar DimProducto\Insertar nuevos en DimProducto" TopLeft="40,440" />
+<NodeLayout Size="230,42" Id="Package\Cargar DimProducto\Detectar cambios" TopLeft="420,440" />
+<NodeLayout Size="230,42" Id="Package\Cargar DimProducto\Staging DimProducto historico" TopLeft="300,550" />
+<NodeLayout Size="230,42" Id="Package\Cargar DimProducto\Staging DimProducto tipo 1" TopLeft="580,550" />
+</GraphLayout>
+</LayoutInfo>
+</TaskHost>
+<DtsEventHandler design-time-name="Package.EventHandlers[OnError]">
+<LayoutInfo>
+<GraphLayout Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+<NodeLayout Size="260,42" Id="Package.EventHandlers[OnError]\Registrar error en etl_log" TopLeft="40,40" />
+</GraphLayout>
+</LayoutInfo>
+</DtsEventHandler>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>
