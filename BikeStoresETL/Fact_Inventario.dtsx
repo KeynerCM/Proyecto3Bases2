@@ -1,0 +1,501 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/3/2026 5:10:00 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="KEYNER"
+  DTS:CreatorName="KEYNER\keyne"
+  DTS:Description="Carga FactInventario: foto diaria de production.stocks por producto y tienda"
+  DTS:DTSID="{510EC337-45F6-5C50-8758-1F39F8CC3FEF}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="17.0.1016.0"
+  DTS:LocaleID="5130"
+  DTS:ObjectName="Fact_Inventario"
+  DTS:PackageType="5"
+  DTS:ProtectionLevel="0"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{308EA8A0-2DC2-51CB-A4D1-32AF618786F3}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+<DTS:Variables>
+<DTS:Variable
+DTS:CreationName=""
+DTS:DTSID="{8A1729F7-FAB7-5A09-AF39-8758D13B17A9}"
+DTS:IncludeInDebugDump="2345"
+DTS:Namespace="User"
+DTS:ObjectName="LogId">
+<DTS:VariableValue DTS:DataType="3">0</DTS:VariableValue>
+</DTS:Variable>
+<DTS:Variable
+DTS:CreationName=""
+DTS:DTSID="{0B79B699-8661-58C6-A1FB-D9942C3FB3AA}"
+DTS:IncludeInDebugDump="2345"
+DTS:Namespace="User"
+DTS:ObjectName="FilasCargadas">
+<DTS:VariableValue DTS:DataType="3">0</DTS:VariableValue>
+</DTS:Variable>
+</DTS:Variables>
+<DTS:Executables>
+<DTS:Executable
+DTS:refId="Package\Registrar inicio"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Inserta una fila en etl_log (estado En proceso) y guarda su log_id"
+DTS:DTSID="{19367CB7-1514-547E-84F4-29B2DFD2EE98}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Registrar inicio"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LogInicio ?" SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+<SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::LogId" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="System::PackageName" SQLTask:ParameterDirection="Input" SQLTask:DataType="129" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Borrar foto del dia"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Si el job ya corrió hoy, borra esa foto para no duplicar (re-ejecutable)"
+DTS:DTSID="{16890FE5-6203-51BC-8FBF-B3B0B3D26955}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Borrar foto del dia"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_PrepararFactInventario ?" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="System::StartTime" SQLTask:ParameterDirection="Input" SQLTask:DataType="7" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Cargar FactInventario"
+DTS:CreationName="Microsoft.Pipeline"
+DTS:DelayValidation="True"
+DTS:Description="Carga de FactInventario"
+DTS:DTSID="{28E3FC5C-4B96-54E0-A206-B541203DDD92}"
+DTS:ExecutableType="Microsoft.Pipeline"
+DTS:LocaleID="-1"
+DTS:ObjectName="Cargar FactInventario"
+DTS:TaskContact="Performs high-performance data extraction, transformation and loading;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+<DTS:Variables />
+<DTS:ObjectData>
+<pipeline version="1">
+<components>
+<component refId="Package\Cargar FactInventario\Origen stocks" componentClassID="Microsoft.OLEDBSource" contactInfo="OLE DB Source;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;7" description="Existencias por tienda y producto con el precio de lista actual" name="Origen stocks" usesDispositions="true" version="7">
+<properties>
+<property dataType="System.Int32" name="CommandTimeout">0</property>
+<property dataType="System.String" name="OpenRowset"></property>
+<property dataType="System.String" name="OpenRowsetVariable"></property>
+<property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT  s.store_id, s.product_id,
+        ISNULL(s.quantity, 0) AS cantidad_inventario,
+        p.list_price
+FROM production.stocks s
+JOIN production.products p ON p.product_id = s.product_id</property>
+<property dataType="System.String" name="SqlCommandVariable"></property>
+<property dataType="System.Int32" name="DefaultCodePage">1252</property>
+<property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+<property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">2</property>
+<property dataType="System.String" name="ParameterMapping"></property>
+</properties>
+<connections>
+<connection refId="Package\Cargar FactInventario\Origen stocks.Connections[OleDbConnection]" connectionManagerID="{65F887DA-4DC9-5932-8DDE-4F9CFE426F44}:external" connectionManagerRefId="Project.ConnectionManagers[OLE_BikeStores]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+</connections>
+<outputs>
+<output refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output]" name="OLE DB Source Output">
+<outputColumns>
+<outputColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[store_id]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].ExternalColumns[store_id]" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[store_id]" name="store_id" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[product_id]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].ExternalColumns[product_id]" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[product_id]" name="product_id" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[cantidad_inventario]" dataType="i4" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].ExternalColumns[cantidad_inventario]" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[cantidad_inventario]" name="cantidad_inventario" truncationRowDisposition="FailComponent" />
+<outputColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[list_price]" dataType="numeric" precision="10" scale="2" errorOrTruncationOperation="Conversion" errorRowDisposition="FailComponent" externalMetadataColumnId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].ExternalColumns[list_price]" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[list_price]" name="list_price" truncationRowDisposition="FailComponent" />
+</outputColumns>
+<externalMetadataColumns isUsed="True">
+<externalMetadataColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].ExternalColumns[store_id]" dataType="i4" name="store_id" />
+<externalMetadataColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].ExternalColumns[product_id]" dataType="i4" name="product_id" />
+<externalMetadataColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].ExternalColumns[cantidad_inventario]" dataType="i4" name="cantidad_inventario" />
+<externalMetadataColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].ExternalColumns[list_price]" dataType="numeric" precision="10" scale="2" name="list_price" />
+</externalMetadataColumns>
+</output>
+<output refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Error Output]" isErrorOut="true" name="OLE DB Source Error Output">
+<outputColumns>
+<outputColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Error Output].Columns[store_id]" dataType="i4" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Error Output].Columns[store_id]" name="store_id" />
+<outputColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Error Output].Columns[product_id]" dataType="i4" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Error Output].Columns[product_id]" name="product_id" />
+<outputColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Error Output].Columns[cantidad_inventario]" dataType="i4" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Error Output].Columns[cantidad_inventario]" name="cantidad_inventario" />
+<outputColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Error Output].Columns[list_price]" dataType="numeric" precision="10" scale="2" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Error Output].Columns[list_price]" name="list_price" />
+<outputColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar FactInventario\Calcular fecha y valor" componentClassID="Microsoft.DerivedColumn" contactInfo="Derived Column;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0" description="Fecha de la foto (día de la ejecución) y valor = cantidad x precio" name="Calcular fecha y valor" usesDispositions="true">
+<inputs>
+<input refId="Package\Cargar FactInventario\Calcular fecha y valor.Inputs[Derived Column Input]" description="Input to the Derived Column Transformation" name="Derived Column Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar FactInventario\Calcular fecha y valor.Inputs[Derived Column Input].Columns[cantidad_inventario]" cachedDataType="i4" cachedName="cantidad_inventario" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[cantidad_inventario]" />
+<inputColumn refId="Package\Cargar FactInventario\Calcular fecha y valor.Inputs[Derived Column Input].Columns[list_price]" cachedDataType="numeric" cachedPrecision="10" cachedScale="2" cachedName="list_price" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[list_price]" />
+</inputColumns>
+<externalMetadataColumns />
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar FactInventario\Calcular fecha y valor.Outputs[Derived Column Output]" description="Default Output of the Derived Column Transformation" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Cargar FactInventario\Calcular fecha y valor.Inputs[Derived Column Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar FactInventario\Calcular fecha y valor.Outputs[Derived Column Output].Columns[fecha_key]" dataType="i4" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Cargar FactInventario\Calcular fecha y valor.Outputs[Derived Column Output].Columns[fecha_key]" name="fecha_key" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="Expression" containsID="true">YEAR(@[System::StartTime]) * 10000 + MONTH(@[System::StartTime]) * 100 + DAY(@[System::StartTime])</property>
+<property dataType="System.String" name="FriendlyExpression" containsID="true" expressionType="Notify">YEAR(@[System::StartTime]) * 10000 + MONTH(@[System::StartTime]) * 100 + DAY(@[System::StartTime])</property>
+</properties>
+</outputColumn>
+<outputColumn refId="Package\Cargar FactInventario\Calcular fecha y valor.Outputs[Derived Column Output].Columns[valor_inventario]" dataType="numeric" precision="18" scale="2" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Cargar FactInventario\Calcular fecha y valor.Outputs[Derived Column Output].Columns[valor_inventario]" name="valor_inventario" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="Expression" containsID="true">(DT_NUMERIC,18,2)(#{Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[cantidad_inventario]} * #{Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[list_price]})</property>
+<property dataType="System.String" name="FriendlyExpression" containsID="true" expressionType="Notify">(DT_NUMERIC,18,2)(cantidad_inventario * list_price)</property>
+</properties>
+</outputColumn>
+</outputColumns>
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar FactInventario\Calcular fecha y valor.Outputs[Derived Column Error Output]" description="Error Output of the Derived Column Transformation" exclusionGroup="1" isErrorOut="true" name="Derived Column Error Output" synchronousInputId="Package\Cargar FactInventario\Calcular fecha y valor.Inputs[Derived Column Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar FactInventario\Calcular fecha y valor.Outputs[Derived Column Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar FactInventario\Calcular fecha y valor.Outputs[Derived Column Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar FactInventario\Calcular fecha y valor.Outputs[Derived Column Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar FactInventario\Calcular fecha y valor.Outputs[Derived Column Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar FactInventario\Buscar producto actual" componentClassID="Microsoft.Lookup" contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6" description="La foto es de hoy: se usa la versión vigente del producto" name="Buscar producto actual" usesDispositions="true" version="6">
+<properties>
+<property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT producto_sk, product_id FROM dbo.DimProducto WHERE es_actual = 1</property>
+<property dataType="System.String" name="SqlCommandParam">select * from (SELECT producto_sk, product_id FROM dbo.DimProducto WHERE es_actual = 1) [refTable]
+where [refTable].[product_id] = ?</property>
+<property dataType="System.Int32" name="ConnectionType" typeConverter="LookupConnectionType">0</property>
+<property dataType="System.Int32" name="CacheType" typeConverter="CacheType">0</property>
+<property dataType="System.Int32" name="NoMatchBehavior" typeConverter="LookupNoMatchBehavior">0</property>
+<property dataType="System.Int32" name="NoMatchCachePercentage">0</property>
+<property dataType="System.Int32" name="MaxMemoryUsage">25</property>
+<property dataType="System.Int64" name="MaxMemoryUsage64">25</property>
+<property dataType="System.String" name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="producto_sk" dataType="DT_I4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;referenceColumn name="product_id" dataType="DT_I4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+<property dataType="System.String" name="ParameterMap" containsID="true">#{Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[product_id]};</property>
+<property dataType="System.Int32" name="DefaultCodePage">1252</property>
+<property dataType="System.Boolean" name="TreatDuplicateKeysAsError">false</property>
+</properties>
+<connections>
+<connection refId="Package\Cargar FactInventario\Buscar producto actual.Connections[OleDbConnection]" connectionManagerID="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}:external" connectionManagerRefId="Project.ConnectionManagers[OLE_BikeStoresDW]" description="Connection manager used to access lookup data." name="OleDbConnection" />
+</connections>
+<inputs>
+<input refId="Package\Cargar FactInventario\Buscar producto actual.Inputs[Lookup Input]" name="Lookup Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar FactInventario\Buscar producto actual.Inputs[Lookup Input].Columns[product_id]" cachedDataType="i4" cachedName="product_id" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[product_id]">
+<properties>
+<property dataType="System.String" name="JoinToReferenceColumn" description="Specifies the column in the reference table that a column joins.">product_id</property>
+<property dataType="System.Null" name="CopyFromReferenceColumn" />
+</properties>
+</inputColumn>
+</inputColumns>
+<externalMetadataColumns />
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar FactInventario\Buscar producto actual.Outputs[Lookup Match Output]" errorOrTruncationOperation="Lookup" errorRowDisposition="IgnoreFailure" exclusionGroup="1" name="Lookup Match Output" synchronousInputId="Package\Cargar FactInventario\Buscar producto actual.Inputs[Lookup Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar FactInventario\Buscar producto actual.Outputs[Lookup Match Output].Columns[lkp_producto_sk]" dataType="i4" errorOrTruncationOperation="Copy Column" lineageId="Package\Cargar FactInventario\Buscar producto actual.Outputs[Lookup Match Output].Columns[lkp_producto_sk]" name="lkp_producto_sk" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="CopyFromReferenceColumn" description="Specifies the column in the reference table from which a column is copied.">producto_sk</property>
+</properties>
+</outputColumn>
+</outputColumns>
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar FactInventario\Buscar producto actual.Outputs[Lookup No Match Output]" description="Output for rows that have no lookup entries." exclusionGroup="1" name="Lookup No Match Output" synchronousInputId="Package\Cargar FactInventario\Buscar producto actual.Inputs[Lookup Input]">
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar FactInventario\Buscar producto actual.Outputs[Lookup Error Output]" description="Error output." exclusionGroup="1" isErrorOut="true" name="Lookup Error Output" synchronousInputId="Package\Cargar FactInventario\Buscar producto actual.Inputs[Lookup Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar FactInventario\Buscar producto actual.Outputs[Lookup Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar FactInventario\Buscar producto actual.Outputs[Lookup Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar FactInventario\Buscar producto actual.Outputs[Lookup Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar FactInventario\Buscar producto actual.Outputs[Lookup Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar FactInventario\Buscar tienda" componentClassID="Microsoft.Lookup" contactInfo="Lookup;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;6" description="Obtiene tienda_sk por store_id" name="Buscar tienda" usesDispositions="true" version="6">
+<properties>
+<property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor">SELECT tienda_sk, store_id FROM dbo.DimTienda</property>
+<property dataType="System.String" name="SqlCommandParam">select * from (SELECT tienda_sk, store_id FROM dbo.DimTienda) [refTable]
+where [refTable].[store_id] = ?</property>
+<property dataType="System.Int32" name="ConnectionType" typeConverter="LookupConnectionType">0</property>
+<property dataType="System.Int32" name="CacheType" typeConverter="CacheType">0</property>
+<property dataType="System.Int32" name="NoMatchBehavior" typeConverter="LookupNoMatchBehavior">0</property>
+<property dataType="System.Int32" name="NoMatchCachePercentage">0</property>
+<property dataType="System.Int32" name="MaxMemoryUsage">25</property>
+<property dataType="System.Int64" name="MaxMemoryUsage64">25</property>
+<property dataType="System.String" name="ReferenceMetadataXml">&lt;referenceMetadata&gt;&lt;referenceColumns&gt;&lt;referenceColumn name="tienda_sk" dataType="DT_I4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;referenceColumn name="store_id" dataType="DT_I4" length="0" precision="0" scale="0" codePage="0"/&gt;&lt;/referenceColumns&gt;&lt;/referenceMetadata&gt;</property>
+<property dataType="System.String" name="ParameterMap" containsID="true">#{Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[store_id]};</property>
+<property dataType="System.Int32" name="DefaultCodePage">1252</property>
+<property dataType="System.Boolean" name="TreatDuplicateKeysAsError">false</property>
+</properties>
+<connections>
+<connection refId="Package\Cargar FactInventario\Buscar tienda.Connections[OleDbConnection]" connectionManagerID="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}:external" connectionManagerRefId="Project.ConnectionManagers[OLE_BikeStoresDW]" description="Connection manager used to access lookup data." name="OleDbConnection" />
+</connections>
+<inputs>
+<input refId="Package\Cargar FactInventario\Buscar tienda.Inputs[Lookup Input]" name="Lookup Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar FactInventario\Buscar tienda.Inputs[Lookup Input].Columns[store_id]" cachedDataType="i4" cachedName="store_id" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[store_id]">
+<properties>
+<property dataType="System.String" name="JoinToReferenceColumn" description="Specifies the column in the reference table that a column joins.">store_id</property>
+<property dataType="System.Null" name="CopyFromReferenceColumn" />
+</properties>
+</inputColumn>
+</inputColumns>
+<externalMetadataColumns />
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar FactInventario\Buscar tienda.Outputs[Lookup Match Output]" errorOrTruncationOperation="Lookup" errorRowDisposition="IgnoreFailure" exclusionGroup="1" name="Lookup Match Output" synchronousInputId="Package\Cargar FactInventario\Buscar tienda.Inputs[Lookup Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar FactInventario\Buscar tienda.Outputs[Lookup Match Output].Columns[lkp_tienda_sk]" dataType="i4" errorOrTruncationOperation="Copy Column" lineageId="Package\Cargar FactInventario\Buscar tienda.Outputs[Lookup Match Output].Columns[lkp_tienda_sk]" name="lkp_tienda_sk" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="CopyFromReferenceColumn" description="Specifies the column in the reference table from which a column is copied.">tienda_sk</property>
+</properties>
+</outputColumn>
+</outputColumns>
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar FactInventario\Buscar tienda.Outputs[Lookup No Match Output]" description="Output for rows that have no lookup entries." exclusionGroup="1" name="Lookup No Match Output" synchronousInputId="Package\Cargar FactInventario\Buscar tienda.Inputs[Lookup Input]">
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar FactInventario\Buscar tienda.Outputs[Lookup Error Output]" description="Error output." exclusionGroup="1" isErrorOut="true" name="Lookup Error Output" synchronousInputId="Package\Cargar FactInventario\Buscar tienda.Inputs[Lookup Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar FactInventario\Buscar tienda.Outputs[Lookup Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar FactInventario\Buscar tienda.Outputs[Lookup Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar FactInventario\Buscar tienda.Outputs[Lookup Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar FactInventario\Buscar tienda.Outputs[Lookup Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar FactInventario\Asignar miembro desconocido" componentClassID="Microsoft.DerivedColumn" contactInfo="Derived Column;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0" description="Si un Lookup no encontró la dimensión, se usa el miembro -1 (Desconocido)" name="Asignar miembro desconocido" usesDispositions="true">
+<inputs>
+<input refId="Package\Cargar FactInventario\Asignar miembro desconocido.Inputs[Derived Column Input]" description="Input to the Derived Column Transformation" name="Derived Column Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar FactInventario\Asignar miembro desconocido.Inputs[Derived Column Input].Columns[lkp_producto_sk]" cachedDataType="i4" cachedName="lkp_producto_sk" lineageId="Package\Cargar FactInventario\Buscar producto actual.Outputs[Lookup Match Output].Columns[lkp_producto_sk]" />
+<inputColumn refId="Package\Cargar FactInventario\Asignar miembro desconocido.Inputs[Derived Column Input].Columns[lkp_tienda_sk]" cachedDataType="i4" cachedName="lkp_tienda_sk" lineageId="Package\Cargar FactInventario\Buscar tienda.Outputs[Lookup Match Output].Columns[lkp_tienda_sk]" />
+</inputColumns>
+<externalMetadataColumns />
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar FactInventario\Asignar miembro desconocido.Outputs[Derived Column Output]" description="Default Output of the Derived Column Transformation" exclusionGroup="1" name="Derived Column Output" synchronousInputId="Package\Cargar FactInventario\Asignar miembro desconocido.Inputs[Derived Column Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar FactInventario\Asignar miembro desconocido.Outputs[Derived Column Output].Columns[producto_sk]" dataType="i4" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Cargar FactInventario\Asignar miembro desconocido.Outputs[Derived Column Output].Columns[producto_sk]" name="producto_sk" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="Expression" containsID="true">REPLACENULL(#{Package\Cargar FactInventario\Buscar producto actual.Outputs[Lookup Match Output].Columns[lkp_producto_sk]}, -1)</property>
+<property dataType="System.String" name="FriendlyExpression" containsID="true" expressionType="Notify">REPLACENULL(lkp_producto_sk, -1)</property>
+</properties>
+</outputColumn>
+<outputColumn refId="Package\Cargar FactInventario\Asignar miembro desconocido.Outputs[Derived Column Output].Columns[tienda_sk]" dataType="i4" errorOrTruncationOperation="Computation" errorRowDisposition="FailComponent" lineageId="Package\Cargar FactInventario\Asignar miembro desconocido.Outputs[Derived Column Output].Columns[tienda_sk]" name="tienda_sk" truncationRowDisposition="FailComponent">
+<properties>
+<property dataType="System.String" name="Expression" containsID="true">REPLACENULL(#{Package\Cargar FactInventario\Buscar tienda.Outputs[Lookup Match Output].Columns[lkp_tienda_sk]}, -1)</property>
+<property dataType="System.String" name="FriendlyExpression" containsID="true" expressionType="Notify">REPLACENULL(lkp_tienda_sk, -1)</property>
+</properties>
+</outputColumn>
+</outputColumns>
+<externalMetadataColumns />
+</output>
+<output refId="Package\Cargar FactInventario\Asignar miembro desconocido.Outputs[Derived Column Error Output]" description="Error Output of the Derived Column Transformation" exclusionGroup="1" isErrorOut="true" name="Derived Column Error Output" synchronousInputId="Package\Cargar FactInventario\Asignar miembro desconocido.Inputs[Derived Column Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar FactInventario\Asignar miembro desconocido.Outputs[Derived Column Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar FactInventario\Asignar miembro desconocido.Outputs[Derived Column Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar FactInventario\Asignar miembro desconocido.Outputs[Derived Column Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar FactInventario\Asignar miembro desconocido.Outputs[Derived Column Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar FactInventario\Contar filas" componentClassID="Microsoft.RowCount" contactInfo="Row Count;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;0" description="Counts the rows in a dataset." name="Contar filas">
+<properties>
+<property dataType="System.String" name="VariableName">User::FilasCargadas</property>
+</properties>
+<inputs>
+<input refId="Package\Cargar FactInventario\Contar filas.Inputs[Row Count Input 1]" hasSideEffects="true" name="Row Count Input 1">
+<externalMetadataColumns />
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar FactInventario\Contar filas.Outputs[Row Count Output 1]" name="Row Count Output 1" synchronousInputId="Package\Cargar FactInventario\Contar filas.Inputs[Row Count Input 1]">
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+<component refId="Package\Cargar FactInventario\Destino FactInventario" componentClassID="Microsoft.OLEDBDestination" contactInfo="OLE DB Destination;Microsoft Corporation; Microsoft SQL Server; (C) Microsoft Corporation; All Rights Reserved; http://www.microsoft.com/sql/support;4" description="Inserta la foto del inventario" name="Destino FactInventario" usesDispositions="true" version="4">
+<properties>
+<property dataType="System.Int32" name="CommandTimeout">0</property>
+<property dataType="System.String" name="OpenRowset">[dbo].[FactInventario]</property>
+<property dataType="System.String" name="OpenRowsetVariable"></property>
+<property dataType="System.String" name="SqlCommand" UITypeEditor="Microsoft.DataTransformationServices.Controls.ModalMultilineStringEditor"></property>
+<property dataType="System.Int32" name="DefaultCodePage">1252</property>
+<property dataType="System.Boolean" name="AlwaysUseDefaultCodePage">false</property>
+<property dataType="System.Int32" name="AccessMode" typeConverter="AccessMode">3</property>
+<property dataType="System.Boolean" name="FastLoadKeepIdentity">false</property>
+<property dataType="System.Boolean" name="FastLoadKeepNulls">false</property>
+<property dataType="System.String" name="FastLoadOptions">TABLOCK,CHECK_CONSTRAINTS</property>
+<property dataType="System.Int32" name="FastLoadMaxInsertCommitSize">2147483647</property>
+</properties>
+<connections>
+<connection refId="Package\Cargar FactInventario\Destino FactInventario.Connections[OleDbConnection]" connectionManagerID="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}:external" connectionManagerRefId="Project.ConnectionManagers[OLE_BikeStoresDW]" description="The OLE DB runtime connection used to access the database." name="OleDbConnection" />
+</connections>
+<inputs>
+<input refId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input]" errorOrTruncationOperation="Insert" errorRowDisposition="FailComponent" hasSideEffects="true" name="OLE DB Destination Input">
+<inputColumns>
+<inputColumn refId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].Columns[fecha_key]" cachedDataType="i4" cachedName="fecha_key" externalMetadataColumnId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].ExternalColumns[fecha_key]" lineageId="Package\Cargar FactInventario\Calcular fecha y valor.Outputs[Derived Column Output].Columns[fecha_key]" />
+<inputColumn refId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].Columns[producto_sk]" cachedDataType="i4" cachedName="producto_sk" externalMetadataColumnId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].ExternalColumns[producto_sk]" lineageId="Package\Cargar FactInventario\Asignar miembro desconocido.Outputs[Derived Column Output].Columns[producto_sk]" />
+<inputColumn refId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].Columns[tienda_sk]" cachedDataType="i4" cachedName="tienda_sk" externalMetadataColumnId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].ExternalColumns[tienda_sk]" lineageId="Package\Cargar FactInventario\Asignar miembro desconocido.Outputs[Derived Column Output].Columns[tienda_sk]" />
+<inputColumn refId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].Columns[cantidad_inventario]" cachedDataType="i4" cachedName="cantidad_inventario" externalMetadataColumnId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].ExternalColumns[cantidad_inventario]" lineageId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output].Columns[cantidad_inventario]" />
+<inputColumn refId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].Columns[valor_inventario]" cachedDataType="numeric" cachedPrecision="18" cachedScale="2" cachedName="valor_inventario" externalMetadataColumnId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].ExternalColumns[valor_inventario]" lineageId="Package\Cargar FactInventario\Calcular fecha y valor.Outputs[Derived Column Output].Columns[valor_inventario]" />
+</inputColumns>
+<externalMetadataColumns isUsed="True">
+<externalMetadataColumn refId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].ExternalColumns[fecha_key]" dataType="i4" name="fecha_key" />
+<externalMetadataColumn refId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].ExternalColumns[producto_sk]" dataType="i4" name="producto_sk" />
+<externalMetadataColumn refId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].ExternalColumns[tienda_sk]" dataType="i4" name="tienda_sk" />
+<externalMetadataColumn refId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].ExternalColumns[cantidad_inventario]" dataType="i4" name="cantidad_inventario" />
+<externalMetadataColumn refId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input].ExternalColumns[valor_inventario]" dataType="numeric" precision="18" scale="2" name="valor_inventario" />
+</externalMetadataColumns>
+</input>
+</inputs>
+<outputs>
+<output refId="Package\Cargar FactInventario\Destino FactInventario.Outputs[OLE DB Destination Error Output]" exclusionGroup="1" isErrorOut="true" name="OLE DB Destination Error Output" synchronousInputId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input]">
+<outputColumns>
+<outputColumn refId="Package\Cargar FactInventario\Destino FactInventario.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" dataType="i4" lineageId="Package\Cargar FactInventario\Destino FactInventario.Outputs[OLE DB Destination Error Output].Columns[ErrorCode]" name="ErrorCode" specialFlags="1" />
+<outputColumn refId="Package\Cargar FactInventario\Destino FactInventario.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" dataType="i4" lineageId="Package\Cargar FactInventario\Destino FactInventario.Outputs[OLE DB Destination Error Output].Columns[ErrorColumn]" name="ErrorColumn" specialFlags="2" />
+</outputColumns>
+<externalMetadataColumns />
+</output>
+</outputs>
+</component>
+</components>
+<paths>
+<path refId="Package\Cargar FactInventario.Paths[OLE DB Source Output]" endId="Package\Cargar FactInventario\Calcular fecha y valor.Inputs[Derived Column Input]" name="OLE DB Source Output" startId="Package\Cargar FactInventario\Origen stocks.Outputs[OLE DB Source Output]" />
+<path refId="Package\Cargar FactInventario.Paths[Derived Column Output]" endId="Package\Cargar FactInventario\Buscar producto actual.Inputs[Lookup Input]" name="Derived Column Output" startId="Package\Cargar FactInventario\Calcular fecha y valor.Outputs[Derived Column Output]" />
+<path refId="Package\Cargar FactInventario.Paths[Lookup Match Output]" endId="Package\Cargar FactInventario\Buscar tienda.Inputs[Lookup Input]" name="Lookup Match Output" startId="Package\Cargar FactInventario\Buscar producto actual.Outputs[Lookup Match Output]" />
+<path refId="Package\Cargar FactInventario.Paths[Lookup Match Output 1]" endId="Package\Cargar FactInventario\Asignar miembro desconocido.Inputs[Derived Column Input]" name="Lookup Match Output 1" startId="Package\Cargar FactInventario\Buscar tienda.Outputs[Lookup Match Output]" />
+<path refId="Package\Cargar FactInventario.Paths[Derived Column Output 1]" endId="Package\Cargar FactInventario\Contar filas.Inputs[Row Count Input 1]" name="Derived Column Output 1" startId="Package\Cargar FactInventario\Asignar miembro desconocido.Outputs[Derived Column Output]" />
+<path refId="Package\Cargar FactInventario.Paths[Row Count Output 1]" endId="Package\Cargar FactInventario\Destino FactInventario.Inputs[OLE DB Destination Input]" name="Row Count Output 1" startId="Package\Cargar FactInventario\Contar filas.Outputs[Row Count Output 1]" />
+</paths>
+</pipeline>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Registrar fin"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Cierra el registro de etl_log con estado Exitoso y las filas procesadas"
+DTS:DTSID="{C3D89FAD-D0A2-5E95-98C2-D1909C7F6ED4}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Registrar fin"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LogFin ?, ?, 'Exitoso'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::LogId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::FilasCargadas" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+</DTS:Executables>
+<DTS:PrecedenceConstraints>
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{0D37997E-0079-5509-B1DF-C06440CDF94A}" DTS:From="Package\Registrar inicio" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\Borrar foto del dia" />
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{E4AC87FF-DD41-5930-9E5C-C25B811826C7}" DTS:From="Package\Borrar foto del dia" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\Cargar FactInventario" />
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 2]" DTS:CreationName="" DTS:DTSID="{97EB87EE-BC06-5D48-B267-65118D9CB4F3}" DTS:From="Package\Cargar FactInventario" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 2" DTS:To="Package\Registrar fin" />
+</DTS:PrecedenceConstraints>
+<DTS:EventHandlers>
+<DTS:EventHandler
+DTS:refId="Package.EventHandlers[OnError]"
+DTS:CreationName="OnError"
+DTS:DTSID="{59712A20-1B00-50EF-820D-0844BF3E7F4F}"
+DTS:EventID="0"
+DTS:EventName="OnError"
+DTS:LocaleID="-1">
+<DTS:Variables>
+<DTS:Variable
+DTS:CreationName=""
+DTS:Description="The propagate property of the event"
+DTS:DTSID="{8DBD052B-65D2-5252-B603-C05F3164A449}"
+DTS:IncludeInDebugDump="6789"
+DTS:Namespace="System"
+DTS:ObjectName="Propagate">
+<DTS:VariableValue DTS:DataType="11">-1</DTS:VariableValue>
+</DTS:Variable>
+</DTS:Variables>
+<DTS:Executables>
+<DTS:Executable
+DTS:refId="Package.EventHandlers[OnError]\Registrar error en etl_log"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Cierra el registro de la bitácora con estado Error y el mensaje"
+DTS:DTSID="{05287F53-FD6C-5496-9D38-586D4BA8DCF1}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Registrar error en etl_log"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LogFin ?, ?, 'Error', ?" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::LogId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::FilasCargadas" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="System::ErrorDescription" SQLTask:ParameterDirection="Input" SQLTask:DataType="129" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+</DTS:Executables>
+</DTS:EventHandler>
+</DTS:EventHandlers>
+<DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<Objects Version="8">
+<Package design-time-name="Package">
+<LayoutInfo>
+<GraphLayout Capacity="32" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+<NodeLayout Size="280,42" Id="Package\Registrar inicio" TopLeft="60,30" />
+<NodeLayout Size="280,42" Id="Package\Borrar foto del dia" TopLeft="60,130" />
+<NodeLayout Size="280,42" Id="Package\Cargar FactInventario" TopLeft="60,230" />
+<NodeLayout Size="280,42" Id="Package\Registrar fin" TopLeft="60,330" />
+</GraphLayout>
+</LayoutInfo>
+</Package>
+<TaskHost design-time-name="Package\Cargar FactInventario">
+<LayoutInfo>
+<GraphLayout Capacity="32" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+<NodeLayout Size="230,42" Id="Package\Cargar FactInventario\Origen stocks" TopLeft="300,20" />
+<NodeLayout Size="230,42" Id="Package\Cargar FactInventario\Calcular fecha y valor" TopLeft="300,100" />
+<NodeLayout Size="230,42" Id="Package\Cargar FactInventario\Buscar producto actual" TopLeft="300,180" />
+<NodeLayout Size="230,42" Id="Package\Cargar FactInventario\Buscar tienda" TopLeft="300,260" />
+<NodeLayout Size="230,42" Id="Package\Cargar FactInventario\Asignar miembro desconocido" TopLeft="300,340" />
+<NodeLayout Size="230,42" Id="Package\Cargar FactInventario\Contar filas" TopLeft="300,420" />
+<NodeLayout Size="230,42" Id="Package\Cargar FactInventario\Destino FactInventario" TopLeft="300,500" />
+</GraphLayout>
+</LayoutInfo>
+</TaskHost>
+<DtsEventHandler design-time-name="Package.EventHandlers[OnError]">
+<LayoutInfo>
+<GraphLayout Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+<NodeLayout Size="260,42" Id="Package.EventHandlers[OnError]\Registrar error en etl_log" TopLeft="40,40" />
+</GraphLayout>
+</LayoutInfo>
+</DtsEventHandler>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>

@@ -9,22 +9,64 @@ ETL (SSIS) → Data Warehouse `BikeStoresDW` → cubo (SSAS) → 2 dashboards (P
 | `SQL-Server-Sample-Database/` | Scripts oficiales de BikeStores (crear objetos, cargar datos, borrar) |
 | `SQL Scripts/` | Tablas de origen separadas por archivo (referencia) |
 | `SQL Scripts DW/` | **`01_Crear_BikeStoresDW.sql`** = script completo del DW (usar este). Los demás archivos son las mismas tablas por separado |
-| `SQL Scripts ETL/` | Soporte del ETL, consultas para SSIS, validación y carga de referencia |
-| `BikeStoresETL/` | Proyecto SSIS (Visual Studio) |
+| `SQL Scripts ETL/` | Soporte del ETL (bitácora, staging SCD), documentación de los paquetes, validación, evidencias y carga de referencia |
+| `BikeStoresETL/` | Proyecto SSIS (Visual Studio): 8 paquetes de carga + `Master_ETL` |
+| `Despliegue/` | Creación del catálogo SSISDB, despliegue del proyecto y Job de SQL Server Agent |
 
 ## Orden de ejecución (desde cero)
 
 1. Crear BD `BikeStores` → `create objects.sql` → `load data.sql` (en `SQL-Server-Sample-Database/`).
 2. `SQL Scripts DW/01_Crear_BikeStoresDW.sql` (borra y recrea el DW, llena DimFecha y miembros -1).
 3. `SQL Scripts ETL/02_ETL_Soporte.sql` (bitácora, limpieza del snapshot, vista `vw_InventarioActual`).
-4. Cargar el DW:
-   - **Oficial:** paquete SSIS `Master_ETL.dtsx` (o el Job).
-   - **Referencia/plan B:** `90_Carga_Referencia_TSQL.sql` y luego `EXEC BikeStoresDW.dbo.usp_ETL_CargaReferencia;`
-5. `SQL Scripts ETL/04_Validacion_ETL.sql` → todas las diferencias deben dar 0.
+4. `SQL Scripts ETL/05_Staging_SCD.sql` (esquema `stg` y procedimientos que aplican los cambios SCD1/SCD2).
+5. Cargar el DW con el ETL (ver abajo): Visual Studio, `DTExec` o el Job.
+6. `SQL Scripts ETL/04_Validacion_ETL.sql` → todas las diferencias deben dar 0.
 
-> Si se corre con `sqlcmd`, agregar `-I` o usar el script 01 tal cual (ya trae `SET QUOTED_IDENTIFIER ON`).
+> Si se corre con `sqlcmd`, agregar `-I` (los scripts ya traen `SET QUOTED_IDENTIFIER ON`).
+> Plan B sin SSIS: `90_Carga_Referencia_TSQL.sql` y luego `EXEC BikeStoresDW.dbo.usp_ETL_CargaReferencia;` (misma lógica, mismas cifras).
 
-## Cifras esperadas (para validar SSIS)
+## Proyecto SSIS `BikeStoresETL`
+
+- Abrir `BikeStoresETL/BikeStoresETL.slnx` (Visual Studio 2026) o directamente `BikeStoresETL/BikeStoresETL.dtproj` (Visual Studio 2022), con la extensión *SQL Server Integration Services Projects*.
+- Versión destino: **SQL Server 2022**. Nivel de protección: `DontSaveSensitive` (autenticación de Windows, sin contraseñas guardadas).
+- Conexiones a nivel de proyecto: `OLE_BikeStores` (origen) y `OLE_BikeStoresDW` (destino). El servidor sale del **parámetro de proyecto `ServidorSQL`** (por defecto `.\SQLDEV`): en otra máquina solo se cambia ese valor.
+- Cada paquete registra inicio, fin, filas y errores en `dbo.etl_log`.
+
+| Paquete | Flujo | Tipo |
+| --- | --- | --- |
+| `Dim_Fecha` | Execute SQL `usp_LlenarDimFecha` | estática |
+| `Dim_Tienda` | Origen → Row Count → Lookup → nuevos a la Dim / cambios a staging → `usp_ETL_AplicarDimTienda` | SCD1 |
+| `Dim_Empleado` | Origen (JOIN tienda + gerente) → Derived Column (`nombre_completo`, `nombre_gerente`, `activo`) → Lookup → Conditional Split | SCD1 |
+| `Dim_Cliente` | Origen → Derived Column (`nombre_completo`) → Lookup versión vigente → Conditional Split (histórico / tipo 1) | SCD2 |
+| `Dim_Producto` | Origen (JOIN marca/categoría) → Lookup versión vigente → Conditional Split (histórico / tipo 1) | SCD2 |
+| `Dim_Orden` | Origen → Derived Column (`estado_descripcion`) → Lookup → Conditional Split | SCD1 |
+| `Fact_Ventas` | TRUNCATE → Origen → 2 Derived Column (llaves de fecha y montos) → 5 Lookups (SCD2 por rango de fechas) → miembro -1 → Destino | hecho |
+| `Fact_Inventario` | Borrar foto del día → Origen → Derived Column → 2 Lookups → miembro -1 → Destino | snapshot |
+| `Master_ETL` | Contenedor *Cargar dimensiones* → `usp_AjustarInicioSCD2` → contenedor *Cargar hechos* | orquestador |
+
+El detalle de cada paquete (consultas, expresiones, condiciones y Lookups) está en `SQL Scripts ETL/03_Consultas_SSIS.sql`.
+
+Puntos importantes del diseño:
+- Concatenar texto en una expresión da `DT_WSTR`; el DW es `VARCHAR` → se castea con `(DT_STR,largo,1252)`.
+- `discount` ya es decimal (0.07 = 7 %); no se divide entre 100.
+- `monto_neto = monto_bruto - monto_descuento` (segundo Derived Column) para cuadrar al centavo.
+- Lookup de Cliente/Producto en `Fact_Ventas`: la versión vigente **en la fecha de la orden**, no `es_actual = 1` (si no, las ventas viejas se "mudan" a la versión nueva y el SCD2 no sirve).
+- Los cambios de dimensiones se aplican en bloque con procedimientos (staging), no fila por fila.
+
+## Despliegue y Job (orquestador)
+
+Requisitos: SQL Server con **Integration Services** instalado (para el catálogo) y **SQL Server Agent** corriendo.
+
+1. Compilar el proyecto en Visual Studio (*Build*) → genera `BikeStoresETL/bin/Development/BikeStoresETL.ispac`.
+2. Crear el catálogo (una sola vez):
+   `powershell -ExecutionPolicy Bypass -File Despliegue\01_Crear_Catalogo_SSISDB.ps1 -Servidor ".\SQLDEV" -Password "<contraseña>"`
+3. Desplegar el proyecto en `SSISDB\BikeStores` (equivale a *Deploy* en Visual Studio):
+   `powershell -ExecutionPolicy Bypass -File Despliegue\02_Desplegar_Proyecto.ps1 -Servidor ".\SQLDEV"`
+4. Crear el Job `JOB_ETL_BikeStores` (diario 2:00 a. m., ejecuta `Master_ETL.dtsx` desde el catálogo): `Despliegue\03_Crear_Job_ETL.sql`.
+5. Probarlo: `EXEC msdb.dbo.sp_start_job N'JOB_ETL_BikeStores';`
+6. Evidencias (despliegue, ejecuciones, historial del Job, bitácora): `SQL Scripts ETL/06_Evidencias_Orquestador.sql`.
+
+## Cifras esperadas
 
 | Medida | Valor |
 | --- | --- |
@@ -38,28 +80,6 @@ ETL (SSIS) → Data Warehouse `BikeStoresDW` → cubo (SSAS) → 2 dashboards (P
 | Líneas sin fecha de envío (99991231) | 508 |
 | Dimensiones | Tienda 3+1, Empleado 10+1, Orden 1,615+1, Cliente 1,445+1, Producto 321+1 (el +1 es el miembro -1) |
 
-## Paquetes SSIS a construir
-
-Todo lo que va dentro de cada paquete (consulta de origen, expresiones del Derived Column, configuración del wizard SCD y de los Lookup) está en **`SQL Scripts ETL/03_Consultas_SSIS.sql`**.
-
-| Paquete | Flujo | Notas |
-| --- | --- | --- |
-| `Dim_Fecha` | Execute SQL `EXEC dbo.usp_LlenarDimFecha` | idempotente |
-| `Dim_Tienda` | Source → SCD (todo *changing*) | SCD1 |
-| `Dim_Empleado` | Source (JOIN tienda + self-join gerente) → Derived Column → SCD | SCD1, `nombre_completo` |
-| `Dim_Cliente` | Source → Derived Column → SCD (*historical*: street/city/state/zip) | SCD2, fechas con `System::StartTime` |
-| `Dim_Producto` | Source (JOIN marca/categoría) → SCD (*historical*: list_price/marca/categoria) | SCD2 |
-| `Dim_Orden` | Source → Derived Column (descripción del estado) → SCD | SCD1 |
-| `Fact_Ventas` | TRUNCATE → Source → Derived Column ×2 → 5 Lookups → Row Count → Destination | Lookup SCD2 **por rango de fechas** |
-| `Fact_Inventario` | `usp_ETL_PrepararFactInventario` → Source → Derived Column → 2 Lookups → Destination | snapshot diario |
-| `Master_ETL` | Secuencia Dimensiones → `usp_AjustarInicioSCD2` → Secuencia Hechos; log en `etl_log` | luego deploy a SSISDB + Job |
-
-Trampas de SSIS ya resueltas en las expresiones:
-- Concatenar texto en una expresión da `DT_WSTR`; el DW es `VARCHAR` → castear con `(DT_STR,largo,1252)`.
-- `discount` ya es decimal (0.07 = 7 %); no dividir entre 100.
-- `monto_neto = monto_bruto - monto_descuento` (2.º Derived Column) para cuadrar al centavo.
-- Lookup de Cliente/Producto: la versión vigente **en la fecha de la orden**, no `es_actual = 1` (si no, las ventas viejas se "mudan" a la versión nueva y el SCD2 no sirve).
-
 ## Prueba SCD2 para la demo
 
-En `04_Validacion_ETL.sql`, sección 5 (usa el producto 2, porque el producto 1 no tiene ventas). Ya probada con la carga de referencia: la versión vieja queda cerrada, las ventas históricas siguen apuntando a ella y el inventario usa la nueva.
+En `04_Validacion_ETL.sql`, sección 5 (usa el producto 2, porque el producto 1 no tiene ventas): se cambia el precio de un producto y la ciudad de un cliente en el origen, se ejecuta el Job y se ve la versión vieja cerrada, la nueva vigente, las ventas históricas apuntando a la versión vieja y el inventario de hoy a la nueva.

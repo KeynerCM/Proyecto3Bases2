@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<DTS:ConnectionManager xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:ObjectName="OLE_BikeStoresDW"
+  DTS:DTSID="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+  DTS:Description="Conexión a BikeStoresDW. El servidor sale del parámetro de proyecto ServidorSQL."
+  DTS:CreationName="OLEDB">
+  <DTS:PropertyExpression
+    DTS:Name="ServerName">@[$Project::ServidorSQL]</DTS:PropertyExpression>
+  <DTS:ObjectData>
+    <DTS:ConnectionManager
+      DTS:ConnectionString="Data Source=.\SQLDEV;Initial Catalog=BikeStoresDW;Provider=MSOLEDBSQL19;Integrated Security=SSPI;Application Name=BikeStoresETL;Auto Translate=False;Use Encryption for Data=Optional;" />
+  </DTS:ObjectData>
+</DTS:ConnectionManager>
