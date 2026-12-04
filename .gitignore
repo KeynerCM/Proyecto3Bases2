@@ -4,6 +4,7 @@
 *.suo
 bin/
 obj/
+*.bim_*.settings
 # Power BI: archivos temporales
 *.pbix.bak
 ~$*
