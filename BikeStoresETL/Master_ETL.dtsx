@@ -1,0 +1,373 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="12/3/2026 5:10:00 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="KEYNER"
+  DTS:CreatorName="KEYNER\keyne"
+  DTS:Description="Orquestador: carga todas las dimensiones y luego los hechos de BikeStoresDW"
+  DTS:DTSID="{188BBD5A-E345-52E0-B105-18C744243732}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="17.0.1016.0"
+  DTS:LocaleID="5130"
+  DTS:ObjectName="Master_ETL"
+  DTS:PackageType="5"
+  DTS:ProtectionLevel="0"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{3E99EEEB-EA5F-553A-99AF-C6A6527969B9}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+<DTS:Variables>
+<DTS:Variable
+DTS:CreationName=""
+DTS:DTSID="{586981D1-E7C5-57EA-8236-E33A2BF9B248}"
+DTS:IncludeInDebugDump="2345"
+DTS:Namespace="User"
+DTS:ObjectName="LogId">
+<DTS:VariableValue DTS:DataType="3">0</DTS:VariableValue>
+</DTS:Variable>
+<DTS:Variable
+DTS:CreationName=""
+DTS:DTSID="{309B957D-B098-597A-95C4-E6C7BB0C00F4}"
+DTS:IncludeInDebugDump="2345"
+DTS:Namespace="User"
+DTS:ObjectName="FilasCargadas">
+<DTS:VariableValue DTS:DataType="3">0</DTS:VariableValue>
+</DTS:Variable>
+</DTS:Variables>
+<DTS:Executables>
+<DTS:Executable
+DTS:refId="Package\Registrar inicio"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Inserta una fila en etl_log (estado En proceso) y guarda su log_id"
+DTS:DTSID="{19367CB7-1514-547E-84F4-29B2DFD2EE98}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Registrar inicio"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LogInicio ?" SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+<SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::LogId" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="System::PackageName" SQLTask:ParameterDirection="Input" SQLTask:DataType="129" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Cargar dimensiones"
+DTS:CreationName="STOCK:SEQUENCE"
+DTS:Description="Contenedor secuencial: cargar dimensiones"
+DTS:DTSID="{21E74C9D-1E9B-5F9A-B596-3D8CEAA48FC7}"
+DTS:ExecutableType="STOCK:SEQUENCE"
+DTS:LocaleID="-1"
+DTS:ObjectName="Cargar dimensiones">
+<DTS:Variables />
+<DTS:Executables>
+<DTS:Executable
+DTS:refId="Package\Cargar dimensiones\Dim_Fecha"
+DTS:CreationName="Microsoft.ExecutePackageTask"
+DTS:Description="Ejecuta el paquete Dim_Fecha.dtsx del proyecto"
+DTS:DTSID="{24AD109B-C673-5CF4-AD24-450DAE6C83FE}"
+DTS:ExecutableType="Microsoft.ExecutePackageTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Dim_Fecha"
+DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+<DTS:Variables />
+<DTS:ObjectData>
+<ExecutePackageTask>
+<UseProjectReference>True</UseProjectReference>
+<PackageName>Dim_Fecha.dtsx</PackageName>
+</ExecutePackageTask>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Cargar dimensiones\Dim_Tienda"
+DTS:CreationName="Microsoft.ExecutePackageTask"
+DTS:Description="Ejecuta el paquete Dim_Tienda.dtsx del proyecto"
+DTS:DTSID="{0001C777-1C47-5A6F-BFBD-587F5DC6F19B}"
+DTS:ExecutableType="Microsoft.ExecutePackageTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Dim_Tienda"
+DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+<DTS:Variables />
+<DTS:ObjectData>
+<ExecutePackageTask>
+<UseProjectReference>True</UseProjectReference>
+<PackageName>Dim_Tienda.dtsx</PackageName>
+</ExecutePackageTask>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Cargar dimensiones\Dim_Empleado"
+DTS:CreationName="Microsoft.ExecutePackageTask"
+DTS:Description="Ejecuta el paquete Dim_Empleado.dtsx del proyecto"
+DTS:DTSID="{6CF0860D-A30F-54FF-9150-98DE85E477ED}"
+DTS:ExecutableType="Microsoft.ExecutePackageTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Dim_Empleado"
+DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+<DTS:Variables />
+<DTS:ObjectData>
+<ExecutePackageTask>
+<UseProjectReference>True</UseProjectReference>
+<PackageName>Dim_Empleado.dtsx</PackageName>
+</ExecutePackageTask>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Cargar dimensiones\Dim_Cliente"
+DTS:CreationName="Microsoft.ExecutePackageTask"
+DTS:Description="Ejecuta el paquete Dim_Cliente.dtsx del proyecto"
+DTS:DTSID="{10360059-8E46-5F56-AD9C-C0EF1EF7C64F}"
+DTS:ExecutableType="Microsoft.ExecutePackageTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Dim_Cliente"
+DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+<DTS:Variables />
+<DTS:ObjectData>
+<ExecutePackageTask>
+<UseProjectReference>True</UseProjectReference>
+<PackageName>Dim_Cliente.dtsx</PackageName>
+</ExecutePackageTask>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Cargar dimensiones\Dim_Producto"
+DTS:CreationName="Microsoft.ExecutePackageTask"
+DTS:Description="Ejecuta el paquete Dim_Producto.dtsx del proyecto"
+DTS:DTSID="{4B6E74E4-1350-5E8D-8A2A-C1F2CC603A8D}"
+DTS:ExecutableType="Microsoft.ExecutePackageTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Dim_Producto"
+DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+<DTS:Variables />
+<DTS:ObjectData>
+<ExecutePackageTask>
+<UseProjectReference>True</UseProjectReference>
+<PackageName>Dim_Producto.dtsx</PackageName>
+</ExecutePackageTask>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Cargar dimensiones\Dim_Orden"
+DTS:CreationName="Microsoft.ExecutePackageTask"
+DTS:Description="Ejecuta el paquete Dim_Orden.dtsx del proyecto"
+DTS:DTSID="{F30DF1E1-2309-59F2-AB16-5AFED6DE2153}"
+DTS:ExecutableType="Microsoft.ExecutePackageTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Dim_Orden"
+DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+<DTS:Variables />
+<DTS:ObjectData>
+<ExecutePackageTask>
+<UseProjectReference>True</UseProjectReference>
+<PackageName>Dim_Orden.dtsx</PackageName>
+</ExecutePackageTask>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Cargar dimensiones\Ajustar inicio SCD2"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="La primera versión de cada cliente/producto vale desde 1900-01-01"
+DTS:DTSID="{7D9CFD06-85E2-5C46-A6F8-8F6A0B2696BD}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Ajustar inicio SCD2"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_AjustarInicioSCD2;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+</DTS:Executables>
+<DTS:PrecedenceConstraints>
+<DTS:PrecedenceConstraint DTS:refId="Package\Cargar dimensiones.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{FAB4CFB3-60CA-5002-9E7B-E729240CF6F1}" DTS:From="Package\Cargar dimensiones\Dim_Fecha" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\Cargar dimensiones\Dim_Tienda" />
+<DTS:PrecedenceConstraint DTS:refId="Package\Cargar dimensiones.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{93C2927D-B400-5ECA-8C52-403D3CC2E9C7}" DTS:From="Package\Cargar dimensiones\Dim_Tienda" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\Cargar dimensiones\Dim_Empleado" />
+<DTS:PrecedenceConstraint DTS:refId="Package\Cargar dimensiones.PrecedenceConstraints[Constraint 2]" DTS:CreationName="" DTS:DTSID="{71F0BC17-8D24-59AC-A46B-4527AC899F65}" DTS:From="Package\Cargar dimensiones\Dim_Empleado" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 2" DTS:To="Package\Cargar dimensiones\Dim_Cliente" />
+<DTS:PrecedenceConstraint DTS:refId="Package\Cargar dimensiones.PrecedenceConstraints[Constraint 3]" DTS:CreationName="" DTS:DTSID="{5B5B52DE-7781-5EA0-964A-FB7D9D49D822}" DTS:From="Package\Cargar dimensiones\Dim_Cliente" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 3" DTS:To="Package\Cargar dimensiones\Dim_Producto" />
+<DTS:PrecedenceConstraint DTS:refId="Package\Cargar dimensiones.PrecedenceConstraints[Constraint 4]" DTS:CreationName="" DTS:DTSID="{E3B20FF2-EC7C-55E8-BBB0-2B124302FEDF}" DTS:From="Package\Cargar dimensiones\Dim_Producto" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 4" DTS:To="Package\Cargar dimensiones\Dim_Orden" />
+<DTS:PrecedenceConstraint DTS:refId="Package\Cargar dimensiones.PrecedenceConstraints[Constraint 5]" DTS:CreationName="" DTS:DTSID="{576D7EAD-B519-5B09-BE7E-1BF75B4430FA}" DTS:From="Package\Cargar dimensiones\Dim_Orden" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 5" DTS:To="Package\Cargar dimensiones\Ajustar inicio SCD2" />
+</DTS:PrecedenceConstraints>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Cargar hechos"
+DTS:CreationName="STOCK:SEQUENCE"
+DTS:Description="Contenedor secuencial: cargar hechos"
+DTS:DTSID="{EC928D84-7600-5AD0-849D-FABA9E52F2D5}"
+DTS:ExecutableType="STOCK:SEQUENCE"
+DTS:LocaleID="-1"
+DTS:ObjectName="Cargar hechos">
+<DTS:Variables />
+<DTS:Executables>
+<DTS:Executable
+DTS:refId="Package\Cargar hechos\Fact_Ventas"
+DTS:CreationName="Microsoft.ExecutePackageTask"
+DTS:Description="Ejecuta el paquete Fact_Ventas.dtsx del proyecto"
+DTS:DTSID="{D8E30024-2F38-59DB-A5A5-1EC459E44E0E}"
+DTS:ExecutableType="Microsoft.ExecutePackageTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Fact_Ventas"
+DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+<DTS:Variables />
+<DTS:ObjectData>
+<ExecutePackageTask>
+<UseProjectReference>True</UseProjectReference>
+<PackageName>Fact_Ventas.dtsx</PackageName>
+</ExecutePackageTask>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Cargar hechos\Fact_Inventario"
+DTS:CreationName="Microsoft.ExecutePackageTask"
+DTS:Description="Ejecuta el paquete Fact_Inventario.dtsx del proyecto"
+DTS:DTSID="{04E95D2D-00C7-581C-9828-727B91115CF7}"
+DTS:ExecutableType="Microsoft.ExecutePackageTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Fact_Inventario"
+DTS:TaskContact="Microsoft Corporation; Microsoft SQL Server; Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1">
+<DTS:Variables />
+<DTS:ObjectData>
+<ExecutePackageTask>
+<UseProjectReference>True</UseProjectReference>
+<PackageName>Fact_Inventario.dtsx</PackageName>
+</ExecutePackageTask>
+</DTS:ObjectData>
+</DTS:Executable>
+</DTS:Executables>
+<DTS:PrecedenceConstraints>
+<DTS:PrecedenceConstraint DTS:refId="Package\Cargar hechos.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{29168FF6-7650-5E3E-96A9-F87329C62B99}" DTS:From="Package\Cargar hechos\Fact_Ventas" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\Cargar hechos\Fact_Inventario" />
+</DTS:PrecedenceConstraints>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Contar filas cargadas"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Filas en los hechos después de la carga (para la bitácora)"
+DTS:DTSID="{6B118F7C-CE36-57F2-9D34-74086B10E79B}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Contar filas cargadas"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="SELECT (SELECT COUNT(*) FROM dbo.FactVentas)&#10;     + (SELECT COUNT(*) FROM dbo.vw_InventarioActual) AS filas;" SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+<SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::FilasCargadas" />
+
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+<DTS:Executable
+DTS:refId="Package\Registrar fin"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Cierra el registro de etl_log con estado Exitoso y las filas procesadas"
+DTS:DTSID="{C3D89FAD-D0A2-5E95-98C2-D1909C7F6ED4}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Registrar fin"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LogFin ?, ?, 'Exitoso'" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::LogId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::FilasCargadas" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+</DTS:Executables>
+<DTS:PrecedenceConstraints>
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint]" DTS:CreationName="" DTS:DTSID="{0D37997E-0079-5509-B1DF-C06440CDF94A}" DTS:From="Package\Registrar inicio" DTS:LogicalAnd="True" DTS:ObjectName="Constraint" DTS:To="Package\Cargar dimensiones" />
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 1]" DTS:CreationName="" DTS:DTSID="{E4AC87FF-DD41-5930-9E5C-C25B811826C7}" DTS:From="Package\Cargar dimensiones" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 1" DTS:To="Package\Cargar hechos" />
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 2]" DTS:CreationName="" DTS:DTSID="{97EB87EE-BC06-5D48-B267-65118D9CB4F3}" DTS:From="Package\Cargar hechos" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 2" DTS:To="Package\Contar filas cargadas" />
+<DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[Constraint 3]" DTS:CreationName="" DTS:DTSID="{3424D3F0-20DA-5942-B5C1-CE10E013EF7B}" DTS:From="Package\Contar filas cargadas" DTS:LogicalAnd="True" DTS:ObjectName="Constraint 3" DTS:To="Package\Registrar fin" />
+</DTS:PrecedenceConstraints>
+<DTS:EventHandlers>
+<DTS:EventHandler
+DTS:refId="Package.EventHandlers[OnError]"
+DTS:CreationName="OnError"
+DTS:DTSID="{B7280970-0FCE-53B0-A20E-C225860BEB65}"
+DTS:EventID="0"
+DTS:EventName="OnError"
+DTS:LocaleID="-1">
+<DTS:Variables>
+<DTS:Variable
+DTS:CreationName=""
+DTS:Description="The propagate property of the event"
+DTS:DTSID="{52FDDF97-1996-5114-BF3E-76BF2C1A583D}"
+DTS:IncludeInDebugDump="6789"
+DTS:Namespace="System"
+DTS:ObjectName="Propagate">
+<DTS:VariableValue DTS:DataType="11">-1</DTS:VariableValue>
+</DTS:Variable>
+</DTS:Variables>
+<DTS:Executables>
+<DTS:Executable
+DTS:refId="Package.EventHandlers[OnError]\Registrar error en etl_log"
+DTS:CreationName="Microsoft.ExecuteSQLTask"
+DTS:Description="Cierra el registro de la bitácora con estado Error y el mensaje"
+DTS:DTSID="{05287F53-FD6C-5496-9D38-586D4BA8DCF1}"
+DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+DTS:LocaleID="-1"
+DTS:ObjectName="Registrar error en etl_log"
+DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2022; © 2022 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+DTS:ThreadHint="0">
+<DTS:Variables />
+<DTS:ObjectData>
+<SQLTask:SqlTaskData
+SQLTask:Connection="{DB5CC882-6884-5FA3-811F-F4EB66E04D86}"
+SQLTask:SqlStatementSource="EXEC dbo.usp_ETL_LogFin ?, ?, 'Error', ?" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
+
+<SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::LogId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::FilasCargadas" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1" />
+<SQLTask:ParameterBinding SQLTask:ParameterName="2" SQLTask:DtsVariableName="System::ErrorDescription" SQLTask:ParameterDirection="Input" SQLTask:DataType="129" SQLTask:ParameterSize="-1" />
+</SQLTask:SqlTaskData>
+</DTS:ObjectData>
+</DTS:Executable>
+</DTS:Executables>
+</DTS:EventHandler>
+</DTS:EventHandlers>
+<DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
+<Objects Version="8">
+<Package design-time-name="Package">
+<LayoutInfo>
+<GraphLayout Capacity="32" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+<NodeLayout Size="280,42" Id="Package\Registrar inicio" TopLeft="60,20" />
+<ContainerLayout HeaderHeight="43" IsExpanded="True" PanelSize="330,520" Size="330,563" Id="Package\Cargar dimensiones" TopLeft="35,100" />
+<ContainerLayout HeaderHeight="43" IsExpanded="True" PanelSize="330,170" Size="330,213" Id="Package\Cargar hechos" TopLeft="35,703" />
+<NodeLayout Size="280,42" Id="Package\Contar filas cargadas" TopLeft="60,956" />
+<NodeLayout Size="280,42" Id="Package\Registrar fin" TopLeft="60,1046" />
+<NodeLayout Size="280,42" Id="Package\Cargar dimensiones\Dim_Fecha" TopLeft="25,15" />
+<NodeLayout Size="280,42" Id="Package\Cargar dimensiones\Dim_Tienda" TopLeft="25,85" />
+<NodeLayout Size="280,42" Id="Package\Cargar dimensiones\Dim_Empleado" TopLeft="25,155" />
+<NodeLayout Size="280,42" Id="Package\Cargar dimensiones\Dim_Cliente" TopLeft="25,225" />
+<NodeLayout Size="280,42" Id="Package\Cargar dimensiones\Dim_Producto" TopLeft="25,295" />
+<NodeLayout Size="280,42" Id="Package\Cargar dimensiones\Dim_Orden" TopLeft="25,365" />
+<NodeLayout Size="280,42" Id="Package\Cargar dimensiones\Ajustar inicio SCD2" TopLeft="25,435" />
+<NodeLayout Size="280,42" Id="Package\Cargar hechos\Fact_Ventas" TopLeft="25,15" />
+<NodeLayout Size="280,42" Id="Package\Cargar hechos\Fact_Inventario" TopLeft="25,85" />
+</GraphLayout>
+</LayoutInfo>
+</Package>
+<DtsEventHandler design-time-name="Package.EventHandlers[OnError]">
+<LayoutInfo>
+<GraphLayout Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
+<NodeLayout Size="260,42" Id="Package.EventHandlers[OnError]\Registrar error en etl_log" TopLeft="40,40" />
+</GraphLayout>
+</LayoutInfo>
+</DtsEventHandler>
+</Objects>]]></DTS:DesignTimeProperties>
+</DTS:Executable>
