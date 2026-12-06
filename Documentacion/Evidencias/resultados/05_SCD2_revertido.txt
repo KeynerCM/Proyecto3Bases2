@@ -1,0 +1,25 @@
+Changed database context to 'BikeStoresDW'.
+producto_sk product_id product_name list_price fecha_inicio fecha_fin es_actual
+----------- ---------- ------------ ---------- ------------ --------- ---------
+2 2 Ritchey Timberwolf Frameset - 2016 749.99 1900-01-01 00:00:00.000 2026-12-06 15:18:21.000 0
+322 2 Ritchey Timberwolf Frameset - 2016 824.99 2026-12-06 15:18:21.000 2026-12-06 15:23:19.000 0
+323 2 Ritchey Timberwolf Frameset - 2016 749.99 2026-12-06 15:23:19.000 NULL 1
+
+(3 rows affected)
+cliente_sk customer_id nombre_completo city state fecha_inicio fecha_fin es_actual
+---------- ----------- --------------- ---- ----- ------------ --------- ---------
+1 1 Debra Burks Orchard Park NY 1900-01-01 00:00:00.000 2026-12-06 15:18:19.000 0
+1446 1 Debra Burks Houston TX 2026-12-06 15:18:19.000 2026-12-06 15:23:17.000 0
+1447 1 Debra Burks Orchard Park NY 2026-12-06 15:23:17.000 NULL 1
+
+(3 rows affected)
+cliente_sk city es_actual lineas
+---------- ---- --------- ------
+1 Orchard Park 0 11
+
+(1 rows affected)
+producto_sk list_price es_actual unidades
+----------- ---------- --------- --------
+323 749.99 1 45
+
+(1 rows affected)
