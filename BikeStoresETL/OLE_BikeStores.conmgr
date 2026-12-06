@@ -8,6 +8,8 @@
     DTS:Name="ServerName">@[$Project::ServidorSQL]</DTS:PropertyExpression>
   <DTS:ObjectData>
     <DTS:ConnectionManager
-      DTS:ConnectionString="Data Source=.\SQLDEV;Initial Catalog=BikeStores;Provider=MSOLEDBSQL19;Integrated Security=SSPI;Application Name=BikeStoresETL;Auto Translate=False;Use Encryption for Data=Optional;" />
+      DTS:ConnectRetryCount="1"
+      DTS:ConnectRetryInterval="5"
+      DTS:ConnectionString="Data Source=.\SQLDEV;Initial Catalog=BikeStores;Provider=MSOLEDBSQL19.1;Integrated Security=SSPI;Auto Translate=False;Application Name=BikeStoresETL;Use Encryption for Data=Optional;" />
   </DTS:ObjectData>
 </DTS:ConnectionManager>
