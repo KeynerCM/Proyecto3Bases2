@@ -1,0 +1,38 @@
+Changed database context to 'BikeStoresDW'.
+medida origen dw diferencia
+------ ------ -- ----------
+Lineas de venta 4722.00 4722.00 .00
+Unidades vendidas 7078.00 7078.00 .00
+Facturas 1615.00 1615.00 .00
+Total descuentos 889879.17 889879.17 .00
+Ventas netas 7689109.71 7689109.71 .00
+Unidades en inventario (ultimo snapshot) 13511.00 13511.00 .00
+
+(6 rows affected)
+sin_producto sin_cliente sin_empleado sin_tienda sin_orden lineas_sin_envio
+------------ ----------- ------------ ---------- --------- ----------------
+0 0 0 0 0 508
+
+(1 rows affected)
+dim filas vigentes
+--- ----- --------
+DimTienda 4 NULL
+DimEmpleado 11 NULL
+DimOrden 1616 NULL
+DimCliente 1446 1446
+DimProducto 322 322
+
+(5 rows affected)
+log_id paquete fecha_inicio fecha_fin filas_cargadas estado mensaje
+------ ------- ------------ --------- -------------- ------ -------
+9 Fact_Inventario 2026-12-06 15:03:15.480 2026-12-06 15:03:16.183 939 Exitoso NULL
+8 Fact_Ventas 2026-12-06 15:03:09.527 2026-12-06 15:03:15.217 4722 Exitoso NULL
+7 Dim_Orden 2026-12-06 15:03:08.230 2026-12-06 15:03:08.957 1615 Exitoso NULL
+6 Dim_Producto 2026-12-06 15:03:06.793 2026-12-06 15:03:07.880 321 Exitoso NULL
+5 Dim_Cliente 2026-12-06 15:03:05.203 2026-12-06 15:03:06.390 1445 Exitoso NULL
+4 Dim_Empleado 2026-12-06 15:03:03.707 2026-12-06 15:03:04.630 10 Exitoso NULL
+3 Dim_Tienda 2026-12-06 15:03:02.197 2026-12-06 15:03:03.210 3 Exitoso NULL
+2 Dim_Fecha 2026-12-06 15:03:00.343 2026-12-06 15:03:00.653 5480 Exitoso NULL
+1 Master_ETL 2026-12-06 15:03:00.180 2026-12-06 15:03:16.250 5661 Exitoso NULL
+
+(9 rows affected)

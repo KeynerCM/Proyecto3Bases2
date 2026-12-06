@@ -1,0 +1,129 @@
+carpeta proyecto desplegado_por ultimo_despliegue paquete
+------- -------- -------------- ----------------- -------
+BikeStores BikeStoresETL ChedxPc\chedr 2026-12-06 15:02:12.2786592 -06:00 Dim_Cliente.dtsx
+BikeStores BikeStoresETL ChedxPc\chedr 2026-12-06 15:02:12.2786592 -06:00 Dim_Empleado.dtsx
+BikeStores BikeStoresETL ChedxPc\chedr 2026-12-06 15:02:12.2786592 -06:00 Dim_Fecha.dtsx
+BikeStores BikeStoresETL ChedxPc\chedr 2026-12-06 15:02:12.2786592 -06:00 Dim_Orden.dtsx
+BikeStores BikeStoresETL ChedxPc\chedr 2026-12-06 15:02:12.2786592 -06:00 Dim_Producto.dtsx
+BikeStores BikeStoresETL ChedxPc\chedr 2026-12-06 15:02:12.2786592 -06:00 Dim_Tienda.dtsx
+BikeStores BikeStoresETL ChedxPc\chedr 2026-12-06 15:02:12.2786592 -06:00 Fact_Inventario.dtsx
+BikeStores BikeStoresETL ChedxPc\chedr 2026-12-06 15:02:12.2786592 -06:00 Fact_Ventas.dtsx
+BikeStores BikeStoresETL ChedxPc\chedr 2026-12-06 15:02:12.2786592 -06:00 Master_ETL.dtsx
+
+(9 rows affected)
+parameter_name design_default_value default_value
+-------------- -------------------- -------------
+ServidorSQL .\SJ .\SJ
+CM.OLE_BikeStores.ConnectByProxy 0 NULL
+CM.OLE_BikeStores.ConnectionString Data Source=.\SJ;Initial Catalog=BikeStores;Provider=MSOLEDBSQL19;Integrated Security=SSPI;Application Name=BikeStoresETL;Auto Translate=False;Use Encryption for Data=Optional; NULL
+CM.OLE_BikeStores.ConnectRetryCount 1 NULL
+CM.OLE_BikeStores.ConnectRetryInterval 5 NULL
+CM.OLE_BikeStores.ConnectUsingManagedIdentity 0 NULL
+CM.OLE_BikeStores.InitialCatalog BikeStores NULL
+CM.OLE_BikeStores.Password NULL NULL
+CM.OLE_BikeStores.RetainSameConnection 0 NULL
+CM.OLE_BikeStores.UserName NULL NULL
+CM.OLE_BikeStoresDW.ConnectByProxy 0 NULL
+CM.OLE_BikeStoresDW.ConnectionString Data Source=.\SJ;Initial Catalog=BikeStoresDW;Provider=MSOLEDBSQL19;Integrated Security=SSPI;Application Name=BikeStoresETL;Auto Translate=False;Use Encryption for Data=Optional; NULL
+CM.OLE_BikeStoresDW.ConnectRetryCount 1 NULL
+CM.OLE_BikeStoresDW.ConnectRetryInterval 5 NULL
+CM.OLE_BikeStoresDW.ConnectUsingManagedIdentity 0 NULL
+CM.OLE_BikeStoresDW.InitialCatalog BikeStoresDW NULL
+CM.OLE_BikeStoresDW.Password NULL NULL
+CM.OLE_BikeStoresDW.RetainSameConnection 0 NULL
+CM.OLE_BikeStoresDW.UserName NULL NULL
+
+(19 rows affected)
+execution_id package_name executed_as_name estado start_time end_time segundos
+------------ ------------ ---------------- ------ ---------- -------- --------
+2 Master_ETL.dtsx NT SERVICE\SQLAgent$SJ Exitoso 2026-12-06 15:02:54.5717315 -06:00 2026-12-06 15:03:16.7860952 -06:00 22
+
+(1 rows affected)
+execution_path ms resultado
+-------------- -- ---------
+\Master_ETL 17219 Exitoso
+\Master_ETL\Registrar inicio 718 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Fecha 484 Exitoso
+\Master_ETL\Cargar dimensiones 8906 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Fecha\Dim_Fecha 359 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Fecha\Dim_Fecha\Registrar inicio 32 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Fecha\Dim_Fecha\Llenar DimFecha 250 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Fecha\Dim_Fecha\Registrar fin 47 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Tienda 2547 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Tienda\Dim_Tienda 1078 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Tienda\Dim_Tienda\Registrar inicio 47 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Tienda\Dim_Tienda\Limpiar staging 47 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Tienda\Dim_Tienda\Cargar DimTienda 891 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Tienda\Dim_Tienda\Aplicar cambios 31 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Tienda\Dim_Tienda\Registrar fin 47 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Empleado 1422 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Empleado\Dim_Empleado 1016 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Empleado\Dim_Empleado\Registrar inicio 63 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Empleado\Dim_Empleado\Limpiar staging 31 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Empleado\Dim_Empleado\Cargar DimEmpleado 797 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Empleado\Dim_Empleado\Aplicar cambios 47 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Empleado\Dim_Empleado\Registrar fin 31 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Cliente 1766 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Cliente\Dim_Cliente 1250 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Cliente\Dim_Cliente\Registrar inicio 47 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Cliente\Dim_Cliente\Limpiar staging 31 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Cliente\Dim_Cliente\Cargar DimCliente 1000 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Cliente\Dim_Cliente\Aplicar cambios 94 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Cliente\Dim_Cliente\Registrar fin 47 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Producto 1484 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Producto\Dim_Producto 1141 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Producto\Dim_Producto\Registrar inicio 47 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Producto\Dim_Producto\Limpiar staging 47 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Producto\Dim_Producto\Cargar DimProducto 906 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Producto\Dim_Producto\Aplicar cambios 78 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Producto\Dim_Producto\Registrar fin 47 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Orden 1078 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Orden\Dim_Orden 781 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Orden\Dim_Orden\Registrar inicio 31 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Orden\Dim_Orden\Limpiar staging 32 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Orden\Dim_Orden\Cargar DimOrden 594 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Orden\Dim_Orden\Aplicar cambios 47 Exitoso
+\Master_ETL\Cargar dimensiones\Dim_Orden\Dim_Orden\Registrar fin 31 Exitoso
+\Master_ETL\Cargar dimensiones\Ajustar inicio SCD2 125 Exitoso
+\Master_ETL\Cargar hechos 7110 Exitoso
+\Master_ETL\Cargar hechos\Fact_Ventas 6141 Exitoso
+\Master_ETL\Cargar hechos\Fact_Ventas\Fact_Ventas 5750 Exitoso
+\Master_ETL\Cargar hechos\Fact_Ventas\Fact_Ventas\Registrar inicio 31 Exitoso
+\Master_ETL\Cargar hechos\Fact_Ventas\Fact_Ventas\Vaciar FactVentas 31 Exitoso
+\Master_ETL\Cargar hechos\Fact_Ventas\Fact_Ventas\Cargar FactVentas 5641 Exitoso
+\Master_ETL\Cargar hechos\Fact_Ventas\Fact_Ventas\Registrar fin 16 Exitoso
+\Master_ETL\Cargar hechos\Fact_Inventario 953 Exitoso
+\Master_ETL\Cargar hechos\Fact_Inventario\Fact_Inventario 750 Exitoso
+\Master_ETL\Cargar hechos\Fact_Inventario\Fact_Inventario\Registrar inicio 31 Exitoso
+\Master_ETL\Cargar hechos\Fact_Inventario\Fact_Inventario\Borrar foto del dia 47 Exitoso
+\Master_ETL\Cargar hechos\Fact_Inventario\Fact_Inventario\Cargar FactInventario 625 Exitoso
+\Master_ETL\Cargar hechos\Fact_Inventario\Fact_Inventario\Registrar fin 31 Exitoso
+\Master_ETL\Contar filas cargadas 15 Exitoso
+\Master_ETL\Registrar fin 16 Exitoso
+
+(59 rows affected)
+job habilitado programacion hora next_run_date next_run_time
+--- ---------- ------------ ---- ------------- -------------
+JOB_ETL_BikeStores 1 Diario 2:00 a. m. 02:00:00 0 0
+
+(1 rows affected)
+step_name estado ejecutado duracion_hhmmss mensaje
+--------- ------ --------- --------------- -------
+(Job outcome) Exitoso 2026-12-06 15:02:49.000 32 The job succeeded.  The Job was invoked by User ChedxPc\chedr.  The last step to run was step 2 (Procesar cubo BikeStoresCubo).
+Procesar cubo BikeStoresCubo Exitoso 2026-12-06 15:03:19.000 2 Executed as user: NT Service\SQLAgent$SJ. <return xmlns="urn:schemas-microsoft-com:xml-analysis"><root xmlns="urn:schemas-microsoft-com:xml-analysis:empty" /></return>.  The step succeeded.
+Ejecutar Master_ETL Exitoso 2026-12-06 15:02:50.000 29 Executed as user: NT Service\SQLAgent$SJ. Microsoft (R) SQL Server Execute Package Utility  Version 16.0.1000.6 for 64-bit  Copyright (C) 2022 Microsoft. All rights reserved.    Started:  3:02:50 PM  
+
+(3 rows affected)
+log_id paquete estado filas_cargadas fecha_inicio fecha_fin ms mensaje
+------ ------- ------ -------------- ------------ --------- -- -------
+9 Fact_Inventario Exitoso 939 2026-12-06 15:03:15.480 2026-12-06 15:03:16.183 703 NULL
+8 Fact_Ventas Exitoso 4722 2026-12-06 15:03:09.527 2026-12-06 15:03:15.217 5690 NULL
+7 Dim_Orden Exitoso 1615 2026-12-06 15:03:08.230 2026-12-06 15:03:08.957 726 NULL
+6 Dim_Producto Exitoso 321 2026-12-06 15:03:06.793 2026-12-06 15:03:07.880 1087 NULL
+5 Dim_Cliente Exitoso 1445 2026-12-06 15:03:05.203 2026-12-06 15:03:06.390 1187 NULL
+4 Dim_Empleado Exitoso 10 2026-12-06 15:03:03.707 2026-12-06 15:03:04.630 924 NULL
+3 Dim_Tienda Exitoso 3 2026-12-06 15:03:02.197 2026-12-06 15:03:03.210 1014 NULL
+2 Dim_Fecha Exitoso 5480 2026-12-06 15:03:00.343 2026-12-06 15:03:00.653 310 NULL
+1 Master_ETL Exitoso 5661 2026-12-06 15:03:00.180 2026-12-06 15:03:16.250 16070 NULL
+
+(9 rows affected)
