@@ -184,7 +184,7 @@ Las consultas para comprobar las cifras están en `BikeStoresCubo/Validacion_Cub
 
 | Página | Contenido | Filtros |
 | --- | --- | --- |
-| Ventas | Tarjetas de total vendido, cantidad, facturas y descuentos. Top 10 de productos y de clientes, y ventas por mes, tienda, empleado y categoría. | Rango de fechas, cliente (con búsqueda) y marca |
+| Ventas | Tarjetas de total vendido, cantidad, facturas y descuentos. Top 10 de productos y de clientes, y ventas por mes, tienda, empleado y categoría; al pasar el cursor, cada gráfico de detalle muestra también la cantidad vendida. | Rango de fechas, cliente (con búsqueda) y marca |
 | Inventario | Tarjetas de unidades, valor y fecha de la foto. Inventario por categoría, marca y tienda, y matriz categoría x tienda. | Sucursal y categoría |
 
 Los botones de la banda superior cambian de página. En Power BI Desktop se activan con Ctrl+clic. Para entregar un solo archivo se usa *Archivo → Guardar como → BikeStores.pbix*.

@@ -50,6 +50,24 @@
               "nativeQueryRef": "Total Ventas"
             }
           ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Cantidad Vendida"
+                }
+              },
+              "queryRef": "Medidas.Cantidad Vendida",
+              "nativeQueryRef": "Cantidad Vendida"
+            }
+          ]
         }
       },
       "sortDefinition": {
